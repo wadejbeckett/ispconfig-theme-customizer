@@ -1,7 +1,9 @@
 <?php
 /**
  * Load the installed panel's core, including when this module is a symlink.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../../../../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * PHP may resolve the script's working directory into the external clone.
  * Relative ../../lib paths then address the clone, not the installed panel.

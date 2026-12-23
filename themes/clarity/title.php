@@ -1,7 +1,9 @@
 <?php
 /**
  * Clarity Theme for ISPConfig — branded document.title (companion to brand.php).
- * Copyright (c) 2026 Wade Beckett. MIT License — see the repo LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Why this exists: core composes the tab title as "company_name :: app_title"
  * — except the OTP page, which never receives company_name at all, so a

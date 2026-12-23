@@ -125,4 +125,4 @@ Each username input method starts from a fresh form/list, checking that it issue
 - Keep PRs small and focused: one fix or one feature.
 - Include before and after screenshots for anything visual — both modes for clarity, and both designs if the change touches the shared brand contract.
 - Fill in the PR checklist. It enforces the ground rules above.
-- By contributing you agree your work is licensed under the repository's [MIT license](LICENSE).
+- By contributing, you agree to license your work under [GPL-3.0-or-later](LICENSE). Identify any third-party code and keep its notices intact. Permission to include your contribution in ISPConfig core under different terms requires separate agreement unless the contribution already permits it.

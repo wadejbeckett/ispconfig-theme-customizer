@@ -241,13 +241,21 @@ jobs:
         run: |
           set -e
           unexpected="$(find themes/classic -mindepth 1 \
-            ! -name 'brand.php' ! -name 'title.php' ! -name 'favicon.php' ! -name 'README.md' ! -name '.gitignore')"
+            ! -name 'brand.php' ! -name 'title.php' ! -name 'favicon.php' ! -name 'README.md' ! -name '.gitignore' ! -name 'LICENSE' ! -name 'NOTICE')"
           if [ -n "$unexpected" ]; then
-            echo "::error::themes/classic must contain only brand.php, title.php, favicon.php, README.md and .gitignore:"
+            echo "::error::themes/classic must contain only brand.php, title.php, favicon.php, README.md, .gitignore, LICENSE and NOTICE:"
             echo "$unexpected"
             exit 1
           fi
           echo "classic is template- and asset-free as designed"
+
+      - name: Check licence and attribution in each installable directory
+        run: |
+          set -e
+          for folder in interface/web/customizer themes/clarity themes/classic; do
+            cmp LICENSE "$folder/LICENSE"
+            cmp NOTICE "$folder/NOTICE"
+          done
 
       - name: Shell syntax
         run: |

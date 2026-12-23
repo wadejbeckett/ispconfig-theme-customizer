@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-theme-customizer — wipe every branding value the module manages.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * A directory uninstall alone leaves the panel branded: [misc] company_name /
  * custom_login_text / custom_login_link and the custom_logo column are STOCK

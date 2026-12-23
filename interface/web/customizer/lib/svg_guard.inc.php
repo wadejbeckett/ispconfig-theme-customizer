@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-theme-customizer — SVG upload screening.
- * Copyright (c) 2026 Wade Beckett. MIT License — see the repo LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Split out of logo_upload.php so it can be exercised directly by
  * tests/svg/run.php without bootstrapping the ISPConfig app. logo_upload.php

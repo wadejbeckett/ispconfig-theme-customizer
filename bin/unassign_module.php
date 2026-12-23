@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-theme-customizer — remove the 'customizer' module from ALL users.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Reverses bin/assign_module.php, but scans EVERY user (install assigns to all
  * admins, and an admin may have hand-assigned the module to others since):

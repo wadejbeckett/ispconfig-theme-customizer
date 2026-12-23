@@ -2,7 +2,9 @@
 /**
  * ispconfig-customizer — the brand-image model: slot vocabulary, source
  * resolution and the preview renderers.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Required by customizer_edit.php, logo_upload.php and logo_delete.php. Those
  * three must agree about which slots exist, where each one is stored and which

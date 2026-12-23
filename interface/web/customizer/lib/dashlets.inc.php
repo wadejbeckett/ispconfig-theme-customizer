@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-customizer — dashboard dashlets the operator can switch off.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Required by customizer_edit.php.
  *

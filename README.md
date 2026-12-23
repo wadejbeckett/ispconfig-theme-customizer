@@ -146,7 +146,7 @@ Bug reports, fixes and ideas are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) cov
 
 ## Support this project
 
-Free and MIT-licensed. If it saves you time, donations are taken in Monero:
+If it saves you time, donations are taken in Monero:
 
 ```text
 44BtMn9izxH8mK2yFbSdY6Di7TNobkLbnHdZ6gZQjukCME5vsNhtPRtH4TcVkDHKHLhSpAJbsjv8gCdYuSZVMpXgMkUC1hV
@@ -160,7 +160,7 @@ This project sits on top of ISPConfig rather than replacing any part of it. ISPC
 
 ## Licence and attribution
 
-- This project: [MIT](LICENSE).
+- The project as a whole uses [GPL-3.0-or-later](LICENSE). Keep the [notices for earlier MIT code and third-party materials](NOTICE) with each copy.
 - **VMware Clarity (`@cds/core`, MIT).** Surface and status values are derived from Clarity's dark theme tokens, and 29 Clarity icon shapes are bundled verbatim as data-URI SVG masks in `themes/clarity/assets/stylesheets/clarity/icons.css`. That is redistribution of a substantial portion of the upstream work, so the MIT copyright and permission notice ships in that file's header. Keep the header with the shapes if you vendor the theme.
 - **Inter** — [SIL OFL 1.1](themes/clarity/assets/fonts/inter/LICENSE.txt), self-hosted.
 - ISPConfig is BSD-licensed. This project ships no ISPConfig code and modifies none.

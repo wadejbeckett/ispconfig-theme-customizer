@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-theme-customizer — reset users' theme choice back to 'default'.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * After a design directory is removed, ISPConfig does NOT heal the
  * sys_user.app_theme column: affected users get a "chosen theme is not

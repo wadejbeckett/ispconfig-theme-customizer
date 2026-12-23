@@ -2,7 +2,9 @@
 /**
  * ispconfig-customizer — standalone white-label branding for ISPConfig.
  * https://github.com/wadejbeckett/ispconfig-theme-customizer
- * Copyright (c) 2026 Wade Beckett. MIT License — see LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * Built for ISPConfig (ispconfig.org, BSD-3-Clause). Not affiliated with or
  * endorsed by the ISPConfig project.

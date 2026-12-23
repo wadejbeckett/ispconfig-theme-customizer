@@ -1,5 +1,11 @@
 # Upgrading
 
+## Licence change in v4.0.0
+
+The project now uses [GPL-3.0-or-later](LICENSE). Versions through 3.6.0 retain their original MIT terms. Include [NOTICE](NOTICE) and the licence texts when redistributing the extension.
+
+## Upgrading the panel or extension
+
 Two different upgrades are covered here, and they have almost nothing to do with each other:
 
 - **ISPConfig upgrades.** The panel moves; the extension has to be re-stamped against it. This is the section that matters, and it applies to *every* ISPConfig release including patch releases.

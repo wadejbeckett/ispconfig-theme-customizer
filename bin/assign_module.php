@@ -1,7 +1,9 @@
 <?php
 /**
  * ispconfig-theme-customizer — assign the 'customizer' module to admin users.
- * Copyright (c) 2026 Wade Beckett. MIT License — see ../LICENSE.
+ * Copyright (c) 2026 Wade Beckett.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * See LICENSE and NOTICE in the project root.
  *
  * The module only appears in the top navigation for users whose sys_user.modules
  * list contains its name. This adds it to every admin user, idempotently, so the
