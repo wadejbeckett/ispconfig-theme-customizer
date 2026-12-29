@@ -19,7 +19,7 @@ ISPConfig 3.4 includes this design as its default and has its own branding setti
 | Footer credit, version and Design picker switches | not in 3.4 |
 | Colours on the `classic` design | not in 3.4: its `classic` is the old stock look, with the light-background logo only |
 
-**Already on 3.4 with this extension still installed?** Do step 1, then upload the two images in ISPConfig's Branding tab before you save anything else there, because its first save discards the values only this extension knows. After that, do steps 2 and 3. Use `uninstall.sh` from `v4.0.1` or later: older versions also delete ISPConfig's own `classic` design, unless you pass `--design=clarity`. If `classic` was installed as a link (without `--copy`), the update could not put ISPConfig's own in its place; after uninstalling, `ispconfig_update.sh --force` does.
+**Already on 3.4 with this extension still installed?** Do step 1, then upload the two images in ISPConfig's Branding tab before you save anything else there, because its first save discards the values only this extension knows. After that, do steps 2 and 3. A user who saved *Tools → User Settings* on 3.4 while this extension was installed may have been moved to *Classic*, and can choose *Default* there. Use `uninstall.sh` from `v4.0.1` or later: older versions also delete ISPConfig's own `classic` design, unless you pass `--design=clarity`. If `classic` was installed as a link (without `--copy`), the update could not put ISPConfig's own in its place; after uninstalling, `ispconfig_update.sh --force` does.
 
 ## Licence change in v4.0.0
 
