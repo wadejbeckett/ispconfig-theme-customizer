@@ -7,19 +7,19 @@ ISPConfig 3.4 includes this design as its default and has its own branding setti
 1. Have the image files of your dark-background logo and your favicon at hand; both have to be uploaded once more after the update. If you no longer have them, save them from the preview on the Branding page now.
 2. In your clone, check out `v4.0.1` or later and run `sudo ./uninstall.sh --reset-users`. Do **not** add `--purge-branding`: ISPConfig 3.4 goes on using the stored values.
 3. If the script names a config file that still sets `$conf['theme']` to a design, set it to `'default'` there.
-4. Update ISPConfig. Until then the panel shows the stock 3.3 design.
+4. Log out and in again: a session that was open during step 2 has no styling until then. The panel now shows the stock 3.3 design. Then update ISPConfig.
 5. Upload the dark-background logo and the favicon under *System → Main Config → Branding*.
 
 | What | In ISPConfig 3.4 |
 |---|---|
 | Panel name, login text and link, the four colours, both logo choices, the uploaded light-background logo | carried over |
-| Uploaded dark-background logo and favicon | upload again; the favicon as PNG or ICO, since 3.4 takes no SVG there |
+| Uploaded dark-background logo and favicon | upload again. 3.4 takes a logo of at most 1000 x 400 pixels (an SVG has no pixel limit) and a favicon of at most 512 x 512 pixels, as PNG or ICO, not SVG |
 | Logos and favicon set by path or URL | upload the image; 3.4 has no such setting |
 | News feed and donation dashlet switched off | stay off. To have the news feed back, switch it on in the Branding page before step 2 |
 | Footer credit, version and Design picker switches | not in 3.4 |
 | Colours on the `classic` design | not in 3.4: its `classic` is the old stock look, with the light-background logo only |
 
-**Already on 3.4 with this extension still installed?** Upload the two images in ISPConfig's Branding tab before you save anything else there, because its first save discards the values only this extension knows. Then do steps 2 and 3. Use `uninstall.sh` from `v4.0.1` or later: older versions also delete ISPConfig's own `classic` design, unless you pass `--design=clarity`. If `classic` was installed as a link (without `--copy`), the update could not put ISPConfig's own in its place; after uninstalling, `ispconfig_update.sh --force` does.
+**Already on 3.4 with this extension still installed?** Do step 1, then upload the two images in ISPConfig's Branding tab before you save anything else there, because its first save discards the values only this extension knows. After that, do steps 2 and 3. Use `uninstall.sh` from `v4.0.1` or later: older versions also delete ISPConfig's own `classic` design, unless you pass `--design=clarity`. If `classic` was installed as a link (without `--copy`), the update could not put ISPConfig's own in its place; after uninstalling, `ispconfig_update.sh --force` does.
 
 ## Licence change in v4.0.0
 
@@ -36,7 +36,7 @@ Nothing this extension installs modifies an ISPConfig core file, so a panel upgr
 
 ## What survives an ISPConfig upgrade
 
-**The branding data survives.** Everything the Branding page manages lives in ISPConfig's own storage: the `[branding]` section it adds to the `sys_ini.config` blob, the stock `[misc]` keys of *System → Interface Config*, and the native `sys_ini.custom_logo` column. It adds no tables and no columns. An upgrade migrates that row rather than resetting it.
+**The branding data survives.** Everything the Branding page manages lives in ISPConfig's own storage: the `[branding]` section it adds to the `sys_ini.config` blob, the stock `[misc]` keys of *System → Main Config*, and the native `sys_ini.custom_logo` column. It adds no tables and no columns. An upgrade migrates that row rather than resetting it.
 
 **The deployed directories normally survive.** The ISPConfig updater installs the interface by overlaying its own tree onto yours — `cp -rf ../interface $install_dir` in `install/lib/installer_base.lib.php`. It is a copy, not a sync, so paths that exist only in your install are not touched. The updater's separate cleanup routine deletes an explicit, hardcoded list of obsolete *core* paths and nothing else; none of `themes/clarity`, `themes/classic` or `interface/web/customizer` is on it.
 
@@ -76,7 +76,7 @@ The two filenames do not behave the same way when the file is *absent*. `login/i
 
 Skip the re-stamp on one of those versions and the failure is quiet. Every user lands on a stock-looking panel, and the design disappears from the Design drop-down so it cannot simply be re-selected. Nothing in the panel says the theme is out of date by one patch level. The recovery is cheap: core changes only the **session**, never the stored `sys_user.app_theme` column, so re-running `install.sh` and logging back in brings it straight back, with no database repair.
 
-If the installer cannot find `ISPC_APP_VERSION` in your config it removes any stale stamp rather than leaving a wrong one in place, prints a warning, and gives you the two `printf` commands to write the files by hand. A stamp from a previous panel version is worse than no stamp: it makes the design look selectable and then resets everyone at login.
+If the installer cannot find `ISPC_APP_VERSION` in your config it removes any stale stamp rather than leaving a wrong one in place, prints a warning, and gives you the two `printf` commands to write the files by hand. A stamp that does not match is worse than no stamp: up to 3.3.1p1 it can make the design look selectable and then reset everyone at login.
 
 ### The Branding page needs no re-stamp
 
@@ -103,7 +103,7 @@ Overriding works because ISPConfig's template engine searches `themes/<theme>/te
 
 `themes/clarity/BUILT-AGAINST.txt` pins all seven against the exact stock contract each one consumes: template variables, loop names, the `data-capp` click contract on the module tiles, the four canvas ids the metrics charts key on, and the JS hooks the stock shell scripts (`pushy.js`, `ispconfig.js`, `responsive.js`) expect in the frame. It records that these were verified against ISPConfig 3.3.1p1 and checked again against 3.3.3p2.
 
-A changed stock template raises no error; it renders an override whose variables no longer resolve, so a dashlet comes up empty or stale. Patch releases have not changed these in practice; a major release can. After a major upgrade, diff the new stock templates against the overrides:
+A changed stock template raises no error; it renders an override whose variables no longer resolve, so a dashlet comes up empty or stale. A 3.3 update can change them. After an ISPConfig 3.3 update, diff the new stock templates against the overrides:
 
 ```bash
 cd /usr/local/ispconfig/interface/web
@@ -170,7 +170,7 @@ For ISPConfig 3.3.3 and for the move to 3.4. Nothing stored changes.
 - **The login screen's design is set in `config.inc.local.php`.** The README, `install.sh` and the Branding page now give two lines for ISPConfig's own local settings file instead of a command that changes `config.inc.php` ([Issue #11](https://github.com/wadejbeckett/ispconfig-theme-customizer/issues/11)). A design already set in the two `config.inc.php` files keeps working.
 - **`uninstall.sh` leaves what belongs to ISPConfig 3.4 alone**: its own `classic` design, the users on it, and the branding values, which 3.4 uses itself. It also finds a design set in `config.inc.local.php`.
 - **`install.sh` stops on ISPConfig 3.4**, which includes the design. See [Moving to ISPConfig 3.4](#moving-to-ispconfig-34).
-- The Branding page says that ISPConfig 3.3.3 blocks images from other hosts.
+- The Branding page says that ISPConfig usually blocks images from other hosts.
 
 ### v3.6.0
 
@@ -296,9 +296,9 @@ The two defaults that catch people out:
 
 **`sys_user.app_theme` is left alone unless you pass `--reset-users`.** Core falls back to the default theme at session level only; it never heals the stored column. Leave rows pointing at a design whose directory is gone and every affected user gets a "theme not compatible" banner at *every* login. The default exists so a reinstall keeps everyone's selection. It resets exactly the designs being removed, so narrowing with `--design` narrows the reset too.
 
-**Branding values are preserved unless you pass `--purge-branding`.** They are ISPConfig's own fields: the panel name, login text and logo keep rendering on the stock theme because core reads `sys_ini.custom_logo` and the `[misc]` keys itself, and they stay editable under *System → Interface Config*. The `[branding]` section sits inert for any brand-aware design.
+**Branding values are preserved unless you pass `--purge-branding`.** They are ISPConfig's own fields: the panel name, login text and logo keep rendering on the stock theme because core reads `sys_ini.custom_logo` and the `[misc]` keys itself, and they stay editable under *System → Main Config*. The `[branding]` section sits inert for any brand-aware design.
 
-`bin/purge_branding.php` restores the three core-owned `dashboard_atom_url_*` keys before dropping `[branding]`, but only where the stash recorded a URL *and* the live key is still empty — a key holding a URL again has been set by hand since, and is never overwritten. Where nothing was stashed, it does not guess a URL back in: it reports which roles are left with the feed off, and the stock URL to paste under *System → Interface Config*. It blanks rather than deletes the three stock `[misc]` keys, because those are real fields of that screen.
+`bin/purge_branding.php` restores the three core-owned `dashboard_atom_url_*` keys before dropping `[branding]`, but only where the stash recorded a URL *and* the live key is still empty — a key holding a URL again has been set by hand since, and is never overwritten. Where nothing was stashed, it does not guess a URL back in: it reports which roles are left with the feed off, and the stock URL to paste under *System → Main Config*. It blanks rather than deletes the three stock `[misc]` keys, because those are real fields of that screen.
 
 **Reverting `$conf['theme']` is always yours to do.** If you set it to `'clarity'` or `'classic'`, set it back to `'default'` wherever you set it: `config.inc.local.php`, or both `config.inc.php` files. The uninstaller names the files that still have it and warns *before* it removes anything, because the failure mode is ugly: core falls back to the stock login template, which resolves its stylesheets and scripts against the directory of the design that is now gone, so every one of them 404s. Login still works; the page is unstyled and no error is shown.
 

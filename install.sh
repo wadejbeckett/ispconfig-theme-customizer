@@ -244,7 +244,7 @@ fi
 # Reads only. `|| true` because set -e would otherwise end the install over a
 # file it only wanted to look at.
 conf_theme() {
-  sed -n "s|^[^#/*]*\$conf\[['\"]theme['\"]\] *= *['\"]\([^'\"]*\)['\"].*|\1|p" "$@" 2>/dev/null | tail -n 1 || true
+  sed -n "s|^[^#/*]*\$conf\[['\"]theme['\"]\][[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*|\1|p" "$@" 2>/dev/null | tail -n 1 || true
 }
 
 # A symlinked directory is SERVED through the link, so editor/agent/vcs state
@@ -775,7 +775,8 @@ INSTALL_COMPLETED=1
       say "     these from \$conf['theme'], not from step 1. It is '${IF_THEME:-not found}' now, and"
       say "     '${KEPT_THEME:-not found}' after the next ISPConfig update. To use $PRIMARY_DESIGN, create"
       say "       $LOCAL_CONF"
-      say "     with these two lines. If the file already exists, add only the second one:"
+      say "     readable by the user ispconfig, with these two lines. If the file already"
+      say "     exists, add only the second one:"
       say
       say "       <?php"
       say "       \$conf['theme'] = '$PRIMARY_DESIGN';"

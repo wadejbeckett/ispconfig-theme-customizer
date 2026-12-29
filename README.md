@@ -110,7 +110,7 @@ On a multiserver setup, install only on the server that serves the web interface
 $conf['theme'] = 'clarity';
 ```
 
-It applies straight away. `install.sh` never writes this file itself, but it reads the setting at the end of a run and shows the two lines when the login screen is not on a design, and the Branding page shows them above its preview until it is.
+It applies straight away: log out to see it, or open the login page in a private window. `install.sh` never writes this file itself, but it reads the setting at the end of a run and shows the two lines when the login screen is not on a design, and the Branding page shows them above its preview until it is.
 
 ## After an ISPConfig update
 
@@ -135,7 +135,7 @@ Read this before deploying on a public panel. ISPConfig's theme gate requires th
                [--purge-branding] [--keep-assignment] [ISPCONFIG_ROOT]
 ```
 
-Same component flags as the installer, but `--design` defaults to **all designs** rather than to clarity, because removal has to clear whatever might be on the panel. The other defaults are conservative: `--reset-users` clears `sys_user.app_theme` rows still pointing at a removed design (without it, affected users get a "theme not compatible" banner at every login), and `--purge-branding` wipes the stored branding values, which are otherwise left intact and editable under *System → Interface Config*. Nothing here edits ISPConfig configuration, so `$conf['theme']` is yours to revert; before removing anything, `uninstall.sh` names every config file that still sets it to a design. On ISPConfig 3.4 it leaves ISPConfig's own `classic` design and the branding values alone.
+Same component flags as the installer, but `--design` defaults to **all designs** rather than to clarity, because removal has to clear whatever might be on the panel. The other defaults are conservative: `--reset-users` clears `sys_user.app_theme` rows still pointing at a removed design (without it, affected users get a "theme not compatible" banner at every login), and `--purge-branding` wipes the stored branding values, which are otherwise left intact and editable under *System → Main Config*. Nothing here edits ISPConfig configuration, so `$conf['theme']` is yours to revert; before removing anything, `uninstall.sh` names every config file that still sets it to a design. On ISPConfig 3.4 it leaves ISPConfig's own `classic` design and the branding values alone.
 
 ## The brand-token contract
 

@@ -2,7 +2,7 @@
 
 The extension does not touch ISPConfig core: installing it, using it and removing it leaves the panel as it was. This records how that was tested and what the test returned.
 
-Run against **v3.0.0** of this extension on a live production ISPConfig 3.3.1p1 panel, 27 July 2026. It has not been re-run since; the install and uninstall paths it exercises have not changed, but the result below is a v3.0.0 result.
+Run against **v3.0.0** of this extension on a live production ISPConfig 3.3.1p1 panel, 27 July 2026. It has not been re-run since. `install.sh`, `uninstall.sh` and the scripts in `bin/` have changed since then, so the result below is for v3.0.0 only.
 
 ## Method
 

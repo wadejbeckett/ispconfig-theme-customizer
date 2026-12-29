@@ -17,7 +17,7 @@
 # Removing files is NOT the same as restoring stock. By default your branding
 # SURVIVES uninstall (reinstall-friendly): the panel name / login text / logo
 # are stock ISPConfig fields that keep working and stay editable under System >
-# Interface Config, and the [branding] values sit inert in sys_ini for any
+# Main Config, and the [branding] values sit inert in sys_ini for any
 # brand-aware theme. Use --reset-users and --purge-branding to go further.
 #
 # The one thing this script will NEVER do is edit ISPConfig's configuration. If
@@ -169,7 +169,7 @@ esac
 CONFIGURED_IN=""
 if [ -n "$WANT_THEME" ] && [ -n "$DESIGNS" ]; then
   # -H so each hit reads "file:line": the operator sees where, and what it says.
-  CONFIGURED_IN="$(grep -EHs "^[^#/*]*conf\[.theme.\] *= *.(${DESIGNS// /|})." \
+  CONFIGURED_IN="$(grep -EHs "^[^#/*]*conf\[.theme.\][[:space:]]*=[[:space:]]*.(${DESIGNS// /|})." \
     "$ISPC_ROOT"/{interface,server}/lib/config.inc{,.local}.php | sed 's/^/  /' || true)"
   if [ -n "$CONFIGURED_IN" ]; then
     cat >&2 <<EOWARN
@@ -283,10 +283,11 @@ say "Done. ISPConfig core was not modified."
 if [ -n "$WANT_MODULE" ] && [ "$PURGE" = 0 ]; then
   say
   say "Branding values were preserved (reinstall-friendly). To remove them later,"
-  say "either reinstall and use the Branding page, edit System > Interface Config"
+  say "either reinstall and use the Branding page, edit System > Main Config"
   say "(panel name and login text), or run:"
   say "  php bin/purge_branding.php"
-  say "Keep them if this panel is moving to ISPConfig 3.4, which uses them itself."
+  say "On ISPConfig 3.4 and later keep them: ISPConfig uses them itself, under"
+  say "System > Main Config > Branding."
 fi
 
 if [ -n "$CONFIGURED_IN" ]; then

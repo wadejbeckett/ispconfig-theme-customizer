@@ -2,7 +2,7 @@
 
 ## What this fixes
 
-ISPConfig refuses to load a third-party theme unless the theme directory contains a version file matching the panel exactly:
+ISPConfig refuses to load a third-party theme unless the theme directory contains a version file matching the panel's version (up to 3.3.1p1 exactly, later only the first two numbers):
 
 ```
 interface/web/themes/<theme>/ispconfig_version   ->  e.g. 3.3.1p1

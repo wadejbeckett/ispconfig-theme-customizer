@@ -40,7 +40,7 @@ check '3.3: both designs are installed and stamped' \
 check '3.3: the login screen step names the local file and gives the two lines' \
   'says "$P/interface/lib/config.inc.local.php" && says "       <?php" && says "       \$conf['\''theme'\''] = '\''clarity'\'';"'
 
-printf '%s\n' '<?php' "\$conf['theme'] = 'clarity';" > "$P/interface/lib/config.inc.local.php"
+printf '%b\n' '<?php' "\$conf['theme']\t=\t'clarity';" > "$P/interface/lib/config.inc.local.php"   # tabs: typed by hand
 install_it
 check '3.3: a design set in the local file is recognised' "says \"already on 'clarity'\""
 
@@ -48,7 +48,7 @@ uninstall_it
 check '3.3: uninstall removes both designs and the module' \
   '[ "$(ls "$T")" = default ] && [ ! -e "$P/interface/web/customizer" ]'
 check '3.3: ...and names the local file that still points at one' \
-  'says "$P/interface/lib/config.inc.local.php:\$conf['\''theme'\''] = '\''clarity'\''"'
+  'says "$P/interface/lib/config.inc.local.php:\$conf['\''theme'\'']"'
 check '3.3: ...but not the files that do not' '! says "$P/server/lib/config.inc.php"'
 
 # What an update to 3.4 leaves of a --copy install: ISPConfig's own classic

@@ -49,7 +49,7 @@ if(!isset($conf) || !is_array($conf) || empty($conf['db_host'])) {
     fwrite(STDERR, "ERROR: no database configuration found in $conf_path\n");
     exit(1);
 }
-if(version_compare(ISPC_APP_VERSION, '3.4', '>=')) {
+if(version_compare(ISPC_APP_VERSION, '3.4dev', '>=')) {
     echo "  nothing purged: ISPConfig " . ISPC_APP_VERSION . " uses these values itself.\n";
     echo "  Change them under System > Main Config > Branding.\n";
     exit(0);

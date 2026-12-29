@@ -52,7 +52,7 @@ if(!isset($conf) || !is_array($conf) || empty($conf['db_host'])) {
 
 if(!$themes) {
     $themes = array('clarity');
-    if(version_compare(ISPC_APP_VERSION, '3.4', '<')) $themes[] = 'classic';
+    if(version_compare(ISPC_APP_VERSION, '3.4dev', '<')) $themes[] = 'classic';
 }
 
 if(function_exists('mysqli_report')) {
