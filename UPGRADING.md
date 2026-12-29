@@ -161,6 +161,21 @@ With a symlink install the panel reads the design from the clone, so a tag check
 
 No release listed below has a migration step, a schema change or a new column. Everything the Branding page stores lives in the same `sys_ini` row throughout.
 
+### v4.0.2
+
+Brings the repairs ISPConfig made to this design for its own 3.4 to panels on 3.3, and fixes faults found while comparing the two. Nothing stored changes.
+
+- **Enter on a menu or top bar button no longer saves the open form.** ISPConfig 3.3 takes Enter on any control of the page for Enter in the form. On the light/dark switch, a group arrow in the side menu or the Close button of the pending changes, it saved the form behind it, or filtered the list, instead of doing what the button says.
+- **A panel name without a logo is shown.** In the menu, in the header on a phone and on the login page the shipped logo stayed in place of the name. A long name is cut short in the menu and the phone header, and wraps on the login page. Screen readers now read the panel's name on the logo link.
+- **The menu marks the current page** also after a module is opened, after a search, after Cancel and in the menu on a phone. It used to mark only what was clicked in the side menu. For a single record it marks the list the record belongs to.
+- **The menu on a phone has everything the side menu has.** The server choice of the Monitor module was missing, news links opened over the panel instead of in a new tab, and titles were read as HTML. It takes the colours of the side menu.
+- **Dates and the page language follow the user's language.** The date on the dashboard followed the browser, and the page always said it was English.
+- **The empty bar above lists is gone** while a change is waiting to be written.
+- **Links in coloured message boxes are readable in dark mode**: between 2.5 and 3.7 to 1 before, above 5 to 1 now.
+- **The side menu can be scrolled in a low window**, and its scrollbar takes its colours. It was squeezed to a strip there.
+- **Spacing**: group headings such as *Client → Limits*, the message templates, the vpopmail import, the button above a mailbox's filters, and form errors.
+- **SVG logos with Adobe's metadata are accepted**, and a logo that ISPConfig stored without an image type is shown. A file that also carries Illustrator's own editing data is still refused.
+
 ### v4.0.1
 
 For ISPConfig 3.3.3 and for the move to 3.4. Nothing stored changes.

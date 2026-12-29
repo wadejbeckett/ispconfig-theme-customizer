@@ -252,7 +252,7 @@ thead.dark th[data-column][data-ordered="desc"]:before {
 }
 
 .alert-label {
-	width: 60px;
+	width: auto;
 }
 
 /* --------------------------------------------------------------------------

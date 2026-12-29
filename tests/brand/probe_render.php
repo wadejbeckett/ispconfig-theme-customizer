@@ -132,6 +132,25 @@ foreach ($cases as $name => $branding) {
     }
 }
 
+/* ---- a name without a logo -----------------------------------------------
+ * The name has to hang on the slot, not on its <img>: a browser ignores text
+ * content on an image that loads, which left the shipped mark in its place.
+ */
+$name = 'Söhne & "Co" \\ Host';
+$text = 'content: "Söhne & \\"Co\\" \\\\ Host"';
+$css  = render($path, array(), '', $name, 'login');
+t_ok("$design: a name without a logo is text on the slot",
+    preg_match('/::after\s*\{\s*' . preg_quote($text, '/') . '/', $css) === 1, $css);
+t_ok("$design: ... and never on an image", preg_match('/\bimg[^,{]*\{[^}]*content: "/', $css) === 0, $css);
+foreach ($design === 'clarity' ? array('#logo', '.nz-topbar-brand', '.nzl-brand') : array('.panel-heading') as $slot) {
+    t_ok("$design: ... and the image in $slot is hidden",
+        preg_match('/' . preg_quote($slot, '/') . ' img\b[^{]*\{ display: none; \}/', $css) === 1, $css);
+}
+t_ok("$design: a stored logo leaves the name out",
+    strpos(render($path, array(), $png, $name, 'login'), 'Host"') === false);
+t_ok("$design: ... also one ISPConfig stored without an image type",
+    strpos(render($path, array(), 'data:image/;base64,iVBORw0KGgo=', $name, 'login'), 'Host"') === false);
+
 /* ---- the rail ink actually reaches the sheet -----------------------------
  * Gated on the CAPABILITY, not the design name: a design either has a rail to
  * recolour or it does not, and keying off the name means a copy of the file
@@ -197,6 +216,17 @@ if (function_exists('brand_rail_vars')) {
         'logo_on_dark' => $png2), $png);
     t_ok('clarity: two dark rails need no light-mode mark rule',
         strpos($same, "[data-nz-theme='light'] #logo img") === false, $same);
+
+    //* The name on the login page: a stored login background is there in both
+    //* colour modes, so one ink must do for both.
+    foreach (array('#0A1420' => '#fff', '#999999' => '#17252B', '#F1F6F8' => '#17252B') as $bg => $ink) {
+        $css = render($path, array('login_bg' => $bg), '', 'Acme');
+        t_ok("clarity: the login name reads on $bg in both modes",
+            preg_match('/\.nzl-brand::after \{[^}]*color: ' . $ink . ';/', $css) === 1
+                && strpos($css, "[data-nz-theme='light'] .nzl-brand::after") === false, $css);
+    }
+    t_ok('clarity: without a login background the name follows the mode',
+        strpos(render($path, array(), '', 'Acme'), "[data-nz-theme='light'] .nzl-brand::after { color: #17252B; }") !== false);
 
     //* The shipped navy still emits exactly the tokens.css values.
     $navy = render($path, array('rail_hex' => '#01243D'));

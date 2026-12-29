@@ -55,6 +55,9 @@
 	});
 	(function () {
 		var d = document.getElementById('nz-dash-date');
-		if (d) d.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+		// the panel's language, in the browser's own regional form where it has one (en-GB, not en)
+		var lang = document.documentElement.lang;
+		var own = (navigator.languages || []).filter(function (l) { return l.split('-')[0] === lang.split('-')[0]; })[0];
+		if (d) d.textContent = new Date().toLocaleDateString(own || lang || undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 	})();
 </script>

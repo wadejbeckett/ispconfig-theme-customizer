@@ -655,6 +655,7 @@ body.nz .table td.text-right { white-space: nowrap; }
 /* "add new" toolbars */
 .pnl_toolsarea,
 .buttons.topbuttons { margin: 0 0 16px; }
+body.nz .pnl_toolsarea > .btn { margin: 0 8px 16px 0; }
 .pnl_toolsarea fieldset { border: 0; margin: 0; padding: 0; }
 .buttons.topbuttons .btn { margin: 0 6px 6px 0; }
 
@@ -717,8 +718,12 @@ body.nz .btn.dns-record-btn:focus {
 }
 
 /* the "pending changes" info wrapper on list pages is an empty husk once its
-   .statusMsg is hidden — remove the artifact (monitor pages are unaffected) */
+   .statusMsg is hidden — remove the artifact (monitor pages are unaffected).
+   The first rule is for browsers without :has() and reaches two lists only.
+   Hide the box only: its parent also holds buttons (DNS records). */
 body.nz .pnl_toolsarea .systemmonitor-state.state-info { display: none; }
+body.nz #pageContent .systemmonitor-state:has(> .statusMsg),
+body.nz #pageContent .systemmonitor-state:has(> .statusMsg) + br { display: none; }
 
 /* inline-styled light boxes in stock templates (donate dashlet, dns-ca notice):
    keep them light, give them readable dark text and a sane frame */
@@ -1039,6 +1044,8 @@ body.nz .alert-notification {
 }
 
 body.nz .alert strong { color: inherit; }
+body.nz .alert a:not(.btn) { color: inherit; text-decoration: underline; }
+body.nz .alert-content > ul { padding-left: 0; margin: 0; }
 
 /* id-only status divs injected by ispconfig.js */
 body.nz #errorMsg:empty, body.nz #OKMsg:empty { display: none; }
@@ -1564,8 +1571,11 @@ body.nz .select2-drop  { box-shadow: var(--nz-shadow-pop), inset 0 1px 0 var(--n
 
 body.nz .pnl_formsarea { padding: 6px 2px 0; }
 
-/* The outer client card needs its own inset. Nested accordion bodies keep their existing padding; a generic .panel rule would double that spacing. */
-body.nz .panel_client > .pnl_formsarea { padding: 18px 18px 0; }
+/* A card that holds the form area directly needs its own inset (client and mailbox overview, message templates, vpopmail import). Cards with an inline style bring their own padding, and accordion bodies are not direct children. */
+body.nz .panel:not([style]) > .pnl_formsarea { padding: 18px 18px 0; }
+/* the vpopmail import has its messages and buttons after the form area, in the same card */
+body.nz .panel:not([style]) > .pnl_formsarea ~ *,
+body.nz .panel:not([style]) > .pnl_formsarea ~ #OKMsg { margin-left: 18px; margin-right: 18px; }
 
 body.nz .pnl_formsarea fieldset.inlineLabels > .form-group { margin-bottom: 14px; }
 
@@ -1604,6 +1614,9 @@ body.nz .panel-group .panel-body {
   padding: 18px 16px 8px;
   border-top: 0;
 }
+/* keep the page headings' margin and Bootstrap's bright line out of the groups */
+body.nz #pageContent .panel-heading .panel-title { margin: 0; }
+body.nz .panel-default > .panel-collapse > .panel-body { border-top: 0; }
 
 /* ---------- donation dashlet (Clarity override of dashlets/donate.htm) ------
    Stock paints this block on an inline white background and sets the appeal in

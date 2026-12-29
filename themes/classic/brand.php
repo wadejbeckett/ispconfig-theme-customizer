@@ -187,7 +187,7 @@ if (is_readable($config_inc)) {
                             // The cap is for the nowrap header slot only — title.php
                             // keeps document.title and alt text uncapped on purpose.
                             if (function_exists('mb_substr')) {
-                                if (mb_strlen($company_name, 'UTF-8') > 40) $company_name = mb_substr($company_name, 0, 40, 'UTF-8');
+                                if (mb_strlen($company_name, 'UTF-8') > 40) $company_name = mb_substr($company_name, 0, 39, 'UTF-8') . '…';
                             } elseif (strlen($company_name) > 40) {
                                 $company_name = substr($company_name, 0, 40);
                             }
@@ -520,7 +520,7 @@ if ($rail !== '') {
 // unparseable custom_logo counts as none: core would inline the broken value
 // either way, so treating it as "no logo" lets the wordmark below replace it
 // instead of stacking on top.
-$core_logo = (preg_match('#^data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$#iD', $custom_logo)) ? $custom_logo : '';
+$core_logo = (preg_match('#^data:image/[a-z0-9.+-]*;base64,[A-Za-z0-9+/=]+$#iD', $custom_logo)) ? $custom_logo : '';
 
 $logo_on_light = brand_logo_variant(
     isset($branding['logo_url']) ? $branding['logo_url'] : '',
@@ -599,7 +599,10 @@ if ($logo_src !== '' && $logo_src !== $core_logo) {
     $wordmark = str_replace(array('\\', '"'), array('\\\\', '\\"'), $company_name);
     $ink      = ($accent !== '') ? brand_readable($accent, 42, $page_bg, 4.5) : '#3C444B';
     if ($scene === 'login') {
-        $css .= ".panel-heading img { content: \"{$wordmark}\"; font-size: 20px; font-weight: 700; "
+        // On the slot, not on its <img>: a browser ignores text content on an
+        // image that loads.
+        $css .= ".panel-heading img { display: none; }\n";
+        $css .= ".panel-heading::after { content: \"{$wordmark}\"; font-size: 20px; font-weight: 700; "
               . "letter-spacing: 0.01em; color: {$ink}; }\n";
     } else {
         // #logo is a fixed 200x65 float carrying the logo as a background image
@@ -793,7 +796,7 @@ function brand_logo_variant($ref, $data)
         return $ref;
     }
     if (is_string($data) && $data !== ''
-        && preg_match('#^data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$#iD', $data)) {
+        && preg_match('#^data:image/[a-z0-9.+-]*;base64,[A-Za-z0-9+/=]+$#iD', $data)) {
         return $data;
     }
     return '';

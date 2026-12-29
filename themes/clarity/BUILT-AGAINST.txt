@@ -24,12 +24,23 @@ WHAT THIS THEME OVERRIDES (all upgrade-safe, no core modification):
                                   Keeps <nav id='main-navigation'> and per-item
                                   data-capp / data-icon-class / active class —
                                   the exact attributes ispconfig.js delegates
-                                  and responsive.js's pushy clone read.
+                                  and the drawer builder reads.
   templates/main_login.tpl.htm  - fresh login scene (renders the stock
                                   login/templates/*.htm content unchanged via
                                   tmpl_dyninclude).
   sidenav.tpl.htm is NOT overridden - the stock tree markup is styled
                                   generically under #sidebar.
+
+  Both shell templates include lang.inc.php through tmpl_phpinclude for
+  <html lang>, by a path that counts from the running page (index.php and
+  login/*.php). ISPConfig has had the command switched on in tpl_ini.inc.php;
+  if a version switches it off, the language is left empty, nothing else.
+
+  nz-theme.js replaces ISPConfig.loadPushyMenu from core's responsive.js: core
+  calls it after each nav.php load. It reads #main-navigation and #sidebar, and
+  hands the choice made in its copy of a side-menu <select> to the original,
+  because the Monitor module reads #server_id. It also wraps
+  ISPConfig.loadContent to know the current page.
 
   Both shell templates link this design's THREE brand endpoints, and those
   links are part of the override contract: brand.php (CSS), title.php (JS) and

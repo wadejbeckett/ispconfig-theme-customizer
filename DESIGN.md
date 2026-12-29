@@ -51,7 +51,7 @@ Clarity dark and DirectAdmin Evolution read as one family — desaturated dark b
 
 - **Rail** hosts the logo, the module nav (`#topnav-container`, markup from this design's own `topnav.tpl.htm`), and the contextual `#sidebar` (module tree, or news on the dashboard) under a hairline. Active module = navy-blue fill (`#002D4D`) + 3px rounded `#2EA9FF` bar + white text.
 - **Topbar** is sticky, blurred page-color; the global search is a single bordered bar (card surface, icon left, focus ring); the datalog counter is a quiet pulsing blue chip; logout is a ghost session control (danger color only on hover). The username opens native User Settings through the Tools module when that module appears in the user's authorised navigation; until then, or without Tools, it is an unbordered identity label. The button's accessible label and title come from `data-nz-settings-label` in the app shell.
-- **Mobile** (<960px): the rail hides; ISPConfig's stock pushy drawer takes over, skinned to the same navy.
+- **Mobile** (<960px): the rail hides; ISPConfig's stock pushy drawer slides in, skinned to the same navy. `nz-theme.js` fills it with the modules and the menu of the open one.
 
 ## 4. Component voice (dark values)
 

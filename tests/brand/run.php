@@ -45,6 +45,7 @@ $checks = array(
     'preview' => __DIR__ . '/probe_preview.php',
     'page'    => __DIR__ . '/probe_page.php',
     'frozen'  => __DIR__ . '/probe_frozen.php',
+    'lang'    => __DIR__ . '/probe_lang.php',
 );
 
 $fail      = 0;

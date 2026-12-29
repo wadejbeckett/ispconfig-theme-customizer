@@ -67,7 +67,7 @@ jobs:
 
       - name: SVG upload screen — adversarial corpus
         # 33 bypass attempts (29 that defeated the previous byte-scanning
-        # implementation, 4 encoding/CSS cases found in audit), plus 12 shapes
+        # implementation, 4 encoding/CSS cases found in audit), plus 13 shapes
         # real editors emit. SECURITY.md cites
         # this corpus by name, so it runs on every push and the claim cannot go
         # stale.

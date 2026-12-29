@@ -145,7 +145,7 @@ if (is_readable($config_inc)) {
                             // multibyte-safe cap: byte-substr would cut a UTF-8
                             // codepoint in half and corrupt the rendered wordmark
                             if (function_exists('mb_substr')) {
-                                if (mb_strlen($company_name, 'UTF-8') > 40) $company_name = mb_substr($company_name, 0, 40, 'UTF-8');
+                                if (mb_strlen($company_name, 'UTF-8') > 40) $company_name = mb_substr($company_name, 0, 39, 'UTF-8') . '…';
                             } elseif (strlen($company_name) > 40) {
                                 $company_name = substr($company_name, 0, 40);
                             }
@@ -478,7 +478,10 @@ if ($has_logo) {
     $css .= "}\n";
 } elseif ($company_name !== '') {
     // no logo uploaded/referenced, but the panel is named: the NAME becomes the
-    // wordmark (CSS text content on the brand slots).
+    // wordmark. It hangs on the slot (::after), not on the slot's <img>: a
+    // browser ignores text content on an image that loads, so the shipped mark
+    // stayed. The image, and title.php's stand-in for one that fails to load,
+    // are hidden.
     //
     // The two RAIL slots take the rail's own ink token, not a literal. They sit
     // on --nz-rail, which rail_hex repaints, so a hardcoded white is a wordmark
@@ -488,11 +491,10 @@ if ($has_logo) {
     // tokens.css:91 and brand_rail_vars() restates it verbatim on every dark
     // rail, so nothing moves for the navy or for any dark custom rail.
     //
-    // The LOGIN slot keeps a literal white and is emitted separately. It does
-    // not sit on the rail at all, and login.css:95 ink-darkens it in light mode
-    // — the filter this branch relies on to make the name readable there. A rail
-    // token would follow the sidebar's colour onto a surface the sidebar does
-    // not touch.
+    // The LOGIN slot is emitted separately: it does not sit on the rail at all,
+    // and a rail token would follow the sidebar's colour onto a surface the
+    // sidebar does not touch. A login_bg is one backdrop for both colour modes,
+    // so it alone decides the ink there; without one the page follows the mode.
     //
     // Escape for the CSS string context rather than deleting: inside content:"…"
     // only " (which would close the string) and \ (which would start an escape
@@ -507,12 +509,19 @@ if ($has_logo) {
     // ("Host > Cloud" lost its arrow, '"Acme" Hosting' lost its quotes) while
     // title.php's tab title on the same screen rendered them intact.
     $wordmark_css = str_replace(array('\\', '"'), array('\\\\', '\\"'), $company_name);
-    $css .= "#logo img, .nz-topbar-brand img { content: \"{$wordmark_css}\"; "
+    $css .= "#logo img, .nz-topbar-brand img, .nzl-brand img, .nz-wordmark-text { display: none; }\n";
+    $css .= "#logo a::after, .nz-topbar-brand::after { content: \"{$wordmark_css}\"; display: block; "
           . "font: 600 15px/1.3 'Inter', -apple-system, sans-serif; color: var(--nz-rail-text-hover); "
-          . "white-space: nowrap; letter-spacing: 0.01em; }\n";
-    $css .= ".nzl-brand img { content: \"{$wordmark_css}\"; "
-          . "font: 600 19px/1.3 'Inter', -apple-system, sans-serif; color: #fff; "
-          . "white-space: nowrap; letter-spacing: 0.01em; }\n";
+          . "white-space: nowrap; letter-spacing: 0.01em; max-width: 208px; overflow: hidden; text-overflow: ellipsis; }\n";
+    // on a phone the name shares the bar with the search field
+    $css .= "@media (max-width: 640px) { .nz-topbar-brand::after { font-size: 13px; max-width: 20vw; } }\n";
+    $css .= ".nzl-brand::after { content: \"{$wordmark_css}\"; display: block; max-width: 80vw; "
+          . "font: 600 19px/1.3 'Inter', -apple-system, sans-serif; color: "
+          . ($login_bg === '' || brand_contrast('#FFFFFF', $login_bg) >= brand_contrast('#17252B', $login_bg) ? '#fff' : '#17252B') . "; "
+          . "letter-spacing: 0.01em; overflow-wrap: anywhere; text-align: center; }\n";
+    if ($login_bg === '') {
+        $css .= ":root[data-nz-theme='light'] .nzl-brand::after { color: #17252B; }\n";
+    }
 }
 
 /* ---- attribution courtesy lines (source license notices are untouched) ---- */
@@ -625,7 +634,7 @@ function brand_logo_variant($ref, $data)
         return $ref;
     }
     if (is_string($data) && $data !== ''
-        && preg_match('#^data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$#iD', $data)) {
+        && preg_match('#^data:image/[a-z0-9.+-]*;base64,[A-Za-z0-9+/=]+$#iD', $data)) {
         return $data;
     }
     return '';

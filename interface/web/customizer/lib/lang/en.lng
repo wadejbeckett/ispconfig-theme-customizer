@@ -3,7 +3,7 @@ $wb['top_menu_customizer'] = 'Branding';
 $wb['White-label'] = 'White-label';
 $wb['Branding'] = 'Branding';
 // resolved via $app->lng() in customizer_edit.php (the module lng is auto-loaded there)
-$wb['no_logo_set_txt'] = 'No custom logo set — the theme shows its own default.';
+$wb['no_logo_set_txt'] = 'No custom logo set — the theme shows the panel name or its own logo.';
 // Shown under a logo preview that is displaying the OTHER variant because its
 // own slot is empty. They live in THIS wordbook, not the tform one, for the same
 // reason as no_logo_set_txt: logo_upload.php renders the very same previews and

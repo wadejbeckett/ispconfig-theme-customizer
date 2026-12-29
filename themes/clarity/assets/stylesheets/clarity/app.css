@@ -205,6 +205,7 @@ body.nz .nz-modnav-item.active {
   padding: 4px 12px 18px;
   border-top: 1px solid var(--nz-rail-edge);
   scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--nz-rail-accent) 30%, var(--nz-rail)) transparent;
 }
 
 #sidebar header {
@@ -741,7 +742,7 @@ body.nz #footer a:hover { color: var(--nz-link); }
   padding: 10px;
 }
 
-.pushy a {
+nav.pushy a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -753,13 +754,14 @@ body.nz #footer a:hover { color: var(--nz-link); }
   text-decoration: none;
 }
 
-.pushy a:hover { background: var(--nz-rail-hover); color: var(--nz-rail-text-hover); }
+nav.pushy a:hover,
+nav.pushy a:focus { background: var(--nz-rail-hover); color: var(--nz-rail-text-hover); }
 /* the ink is a token, not a literal — the rule for every rail surface, not a
    note about this one. brand.php repaints --nz-rail and its strata to whatever
    rail_hex the operator sets, so a literal colour here is an ink that cannot
    follow the surface under it; tests/brand/probe_clarity.php fails the build if
    any rule painted with a rail token hardcodes one. */
-.pushy a.active { background: var(--nz-rail-active); color: var(--nz-rail-text-hover); }
+nav.pushy a.active, nav.pushy a.nz-active { background: var(--nz-rail-active); color: var(--nz-rail-text-hover); }
 .pushy i.icon { font-size: 16px; width: 18px; text-align: center; }
 
 .pushy ul.subnavi { padding: 2px 0 4px 26px; }
@@ -821,3 +823,11 @@ body.nz #footer a:hover { color: var(--nz-link); }
   white-space: nowrap;
   letter-spacing: 0.01em;
 }
+
+/* a window too low for the module list and the menu below it: the whole rail
+   scrolls, so the menu keeps its height */
+@media (max-height: 700px) {
+  #sidebar { flex: 1 0 auto; overflow-y: visible; }
+  .nz-rail { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nz-rail-accent) 30%, var(--nz-rail)) transparent; }
+}
+.pushy .subnavi select { width: 100%; }

@@ -8,9 +8,9 @@
  * Why this exists: core composes the tab title as "company_name :: app_title"
  * — except the OTP page, which never receives company_name at all, so a
  * branded panel leaked a bare "ISPConfig" tab there. The template engine has
- * no string ops and phpinclude is disabled in core, so the theme resolves the
- * title itself: this endpoint reads the panel name straight from sys_ini and
- * emits one line of JS. Linked from BOTH shell templates, it makes every page
+ * no string ops, so the theme resolves the title itself: this endpoint reads
+ * the panel name straight from sys_ini and emits one line of JS. Linked from
+ * BOTH shell templates, it makes every page
  * (frame, login, OTP, password reset, forced change) show the panel name when
  * one is set, and the stock product title when not.
  *
@@ -142,7 +142,7 @@ if ($name_js !== false) {
     // and an accessible name should be the real brand, not a layout-fitted one.
     $wordmark = $company;
     if (function_exists('mb_substr')) {
-        if (mb_strlen($wordmark, 'UTF-8') > 40) $wordmark = mb_substr($wordmark, 0, 40, 'UTF-8');
+        if (mb_strlen($wordmark, 'UTF-8') > 40) $wordmark = mb_substr($wordmark, 0, 39, 'UTF-8') . '…';
     } elseif (strlen($wordmark) > 40) {
         $wordmark = substr($wordmark, 0, 40);
     }

@@ -83,6 +83,7 @@ $accept = array(
   'style block plain' => "<svg xmlns='$SVG'><style>.a{fill:#0065AB}</style><rect class='a'/></svg>",
   'filter chain'      => "<svg xmlns='$SVG'><filter id='f'><feGaussianBlur stdDeviation='2'/><feOffset dx='1'/></filter><rect filter='url(#f)'/></svg>",
   'rdf metadata'      => "<svg xmlns='$SVG' xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#' xmlns:dc='http://purl.org/dc/elements/1.1/'><metadata><rdf:RDF><dc:title>Logo</dc:title></rdf:RDF></metadata><rect/></svg>",
+  'adobe xmp packet'  => "<svg xmlns='$SVG'><metadata><" . "?xpacket begin='' id='W5M0MpCehiHzreSzNTczkc9d'?" . "><x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Adobe XMP Core'/><" . "?xpacket end='w'?" . "></metadata><rect/></svg>",
   'clipPath + mask'   => "<svg xmlns='$SVG'><clipPath id='c'><circle r='5'/></clipPath><mask id='m'><rect/></mask><g clip-path='url(#c)' mask='url(#m)'><rect/></g></svg>",
   'same-doc use'      => "<svg xmlns='$SVG'><defs><symbol id='s'><rect/></symbol></defs><use href='#s'/></svg>",
 );

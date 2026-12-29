@@ -70,6 +70,9 @@ def render_tpl(text: str, vars: dict) -> str:
     text = _render_ifs(text, vars)
     text = re.sub(r"<tmpl_dyninclude\s+name=['\"]content_tpl['\"]\s*/?>",
                   lambda m: vars.get("content_tpl", ""), text)
+    # the one PHP file a template includes prints the panel language
+    text = re.sub(r"<tmpl_phpinclude\s+file=['\"][^'\"]*/lang\.inc\.php['\"]\s*/?>",
+                  lambda m: vars.get("html_lang", "en"), text)
     text = re.sub(r"<tmpl_var\s+name=['\"]([^'\"]+)['\"]\s*/?>",
                   lambda m: str(vars.get(m.group(1), "")), text)
     text = re.sub(r"\{tmpl_var\s+name=['\"]([^'\"]+)['\"]\}",

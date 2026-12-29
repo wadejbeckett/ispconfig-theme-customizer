@@ -8,8 +8,9 @@
  *   4. global search: Ctrl/Cmd+K and '/' focus, Escape dismiss
  *   5. AJAX activity bar + motion preferences
  *   6. a11y + orientation enhancement of AJAX-loaded stock markup
- *      (icon-button names, keyboard sorting, filter labels, active
- *      tree item) — re-applied on every content load via observers.
+ *      (icon-button names, keyboard sorting, filter labels) — re-applied
+ *      on every content load via observers; the current page in the menu
+ *      and the contents of the mobile drawer.
  *   7. username: native User Settings when Tools is available
  */
 (function () {
@@ -444,25 +445,98 @@
     setTimeout(function () { td.classList.remove('nz-copied'); }, 1200);
   });
 
-  /* mark the current page in the sidebar tree */
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('#sidebar a[data-load-content]');
-    if (!a) return;
-    document.querySelectorAll('#sidebar a.nz-active').forEach(function (x) {
-      x.classList.remove('nz-active');
-    });
-    a.classList.add('nz-active');
-  });
+  /* mark the current page in the side menu and in the drawer. A menu entry fits
+     when the page's address holds all of its own; a record counts as its list.
+     Where core leaves the list's type out (a module's start page, Cancel), the
+     marked entry for that file stays, or the first one is taken. A page that is
+     in no menu keeps the mark. */
+  var frame = document.getElementById('pageContent');
+  var lastPage = frame && frame.getAttribute('data-startpage');
+  var currentPage = null;
 
-  /* the stock drawer builder nests the tree/news under the active module,
-     pushing the other modules below — reorder to match desktop */
-  if (window.ISPConfig && ISPConfig.loadPushyMenu) {
-    var origPushy = ISPConfig.loadPushyMenu;
+  function markCurrent() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(
+      '#sidebar li a[data-load-content], .pushy .subnavi a[data-load-content]:not(.subnav-header)'));
+    var address = function (a) { return a.getAttribute('data-load-content'); };
+    var parts = function (page) { return page.split(/[?&]/); };
+    var record = /[?&]id=/.test(lastPage);
+    var page = parts(record ? lastPage.replace('_edit.php', '_list.php') : lastPage || '');
+    var same = links.filter(function (a) { return parts(address(a))[0] === page[0]; });
+    var fits = same.filter(function (a) {
+      return parts(address(a)).every(function (part) { return page.indexOf(part) >= 0; });
+    }).sort(function (a, b) { return address(b).length - address(a).length; });
+    var marked = same.filter(function (a) { return address(a) === currentPage; });
+    var hit = links.filter(function (a) { return address(a) === lastPage; })[0] || fits[0] ||
+      ((record || page.length === 1) && (marked[0] || same[0]));
+    if (hit) currentPage = address(hit);
+    links.forEach(function (a) {
+      var on = address(a) === currentPage;
+      a.classList.toggle('nz-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  if (window.ISPConfig && ISPConfig.loadContent) {
+    var origLoadContent = ISPConfig.loadContent;
+    ISPConfig.loadContent = function (page, data) {
+      /* on a change of tab core sends the record's id as data */
+      lastPage = data && data.id ? page + (page.indexOf('?') < 0 ? '?' : '&') + 'id=' + data.id : page;
+      markCurrent();
+      return origLoadContent.apply(this, arguments);
+    };
+  }
+
+  /* the mobile drawer: the modules, then the menu of the current one. Replaces
+     the builder in core's responsive.js, which drops link targets and form
+     controls and reads titles as HTML. Core calls it after every menu reload. */
+  function drawerLink(src) {
+    var a = document.createElement('a');
+    ['href', 'target', 'data-capp', 'data-load-content', 'aria-current'].forEach(function (n) {
+      if (src.hasAttribute(n)) a.setAttribute(n, src.getAttribute(n));
+    });
+    ['active', 'subnav-header'].forEach(function (c) {
+      if (src.classList.contains(c)) a.classList.add(c);
+    });
+    if (src.hasAttribute('data-icon-class')) {
+      a.appendChild(document.createElement('i')).className = 'icon ' + src.getAttribute('data-icon-class');
+    }
+    a.appendChild(document.createTextNode(src.textContent.trim()));
+    return a;
+  }
+
+  /* core reads the server choice of the Monitor menu by its id, so the copy
+     carries none and hands its value to the original */
+  function drawerSelect(src) {
+    var s = document.createElement('select');
+    s.className = 'form-control';
+    Array.prototype.forEach.call(src.options, function (o) { s.appendChild(o.cloneNode(true)); });
+    s.value = src.value;
+    var list = src.closest('ul');
+    var head = list && list.previousElementSibling;
+    if (head) s.setAttribute('aria-label', head.textContent.trim());
+    s.addEventListener('change', function () {
+      src.value = s.value;
+      src.dispatchEvent(new Event('change', { bubbles: true }));
+      closeDrawer();
+    });
+    return s;
+  }
+
+  if (window.ISPConfig) {
     ISPConfig.loadPushyMenu = function () {
-      origPushy.apply(this, arguments);
-      var nav = document.querySelector('nav.pushy');
-      var sub = nav && nav.querySelector('ul.subnavi');
-      if (nav && sub) nav.appendChild(sub);
+      var drawer = document.querySelector('nav.pushy');
+      if (!drawer) return;
+      drawer.textContent = '';
+      /* .select2-choice is a part of the select box, not a menu entry */
+      ['#main-navigation a', '#sidebar a:not(.select2-choice), #sidebar select'].forEach(function (from, i) {
+        var ul = drawer.appendChild(document.createElement('ul'));
+        if (i) ul.className = 'subnavi';
+        document.querySelectorAll(from).forEach(function (src) {
+          ul.appendChild(document.createElement('li'))
+            .appendChild(src.tagName === 'SELECT' ? drawerSelect(src) : drawerLink(src));
+        });
+      });
+      markCurrent();
     };
   }
 
@@ -496,10 +570,6 @@
       replacement.setAttribute('data-capp', 'tools');
       replacement.setAttribute('title', label);
       replacement.setAttribute('aria-label', label + ': ' + replacement.textContent.trim());
-      /* Core's document-wide Enter shortcut treats every button as the current form's input, even outside #pageForm. Keep this keypress out of that handler while preserving the button's native click activation. */
-      replacement.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter' || e.keyCode === 13) e.stopPropagation();
-      });
     }
     user.parentNode.replaceChild(replacement, user);
   }
@@ -512,6 +582,14 @@
   }
 
   function boot() {
+    /* Core's document-wide Enter shortcut takes any control on the page for a
+       field of the open form and saves it. Keep Enter in the frame away from it;
+       the control's own action still runs. */
+    document.querySelectorAll('.nz-rail, nav.pushy, .nz-topbar, #datalogModal').forEach(function (el) {
+      el.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) e.stopPropagation();
+      });
+    });
     watch('pageContent');
     watch('sidebar');
     themeCharts();

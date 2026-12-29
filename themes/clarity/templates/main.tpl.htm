@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang='<tmpl_phpinclude file="themes/clarity/lang.inc.php">'>
 <head>
   <meta charset='utf-8' />
   <!-- apply the stored dark/light preference before first paint -->
@@ -47,12 +47,12 @@
   <link rel='stylesheet' href='themes/default/assets/stylesheets/bootstrap-icons.min.css' />
 
   <!-- Clarity Theme for ISPConfig layer (loaded last so it owns the cascade) -->
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/fonts/inter/inter.css?ver=13' />
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/tokens.css?ver=13' />
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/icons.css?ver=13' />
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/base.css?ver=13' />
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/app.css?ver=13' />
-  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/components.css?ver=13' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/fonts/inter/inter.css?ver=14' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/tokens.css?ver=14' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/icons.css?ver=14' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/base.css?ver=14' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/app.css?ver=14' />
+  <link rel='stylesheet' href='themes/<tmpl_var name='current_theme'>/assets/stylesheets/clarity/components.css?ver=14' />
 
   <!-- host branding overrides, read from ISPConfig's sys_ini (logo/accent/login/credits).
        Loaded last so it owns the cascade; an empty no-op when nothing is set. -->
@@ -69,7 +69,7 @@
     <!-- ============ brand rail ============ -->
     <aside class='nz-rail' aria-label='Sidebar'>
       <div class='nz-brand'>
-        <div id='logo'><a href='#' aria-label='ISPConfig'><img src='themes/<tmpl_var name='current_theme'>/assets/images/wordmark-white.svg' alt='ISPConfig' width='79' height='26'></a></div>
+        <div id='logo'><a href='#'><img src='themes/<tmpl_var name='current_theme'>/assets/images/wordmark-white.svg' alt='ISPConfig' width='79' height='26'></a></div>
       </div>
       <tmpl_if name='logged_in' value='y'><div id='topnav-container'>
       </div></tmpl_if>
@@ -82,7 +82,7 @@
     <div class='nz-main'>
       <header class='nz-topbar'>
         <button type='button' class='menu-btn' aria-label='Menu' aria-expanded='false' aria-controls='nz-drawer'>&#9776;</button>
-        <a class='nz-topbar-brand' href='#' aria-label='ISPConfig'><img src='themes/<tmpl_var name='current_theme'>/assets/images/wordmark-white.svg' alt='ISPConfig' width='67' height='22'></a>
+        <a class='nz-topbar-brand' href='#'><img src='themes/<tmpl_var name='current_theme'>/assets/images/wordmark-white.svg' alt='ISPConfig' width='67' height='22'></a>
         <div id='headerbar'>
           <tmpl_if name="cpuser">
 			<tmpl_if name='usertype' op='==' value='normaluser'>
@@ -121,7 +121,7 @@
 		  <div class="modal-dialog">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+		        <button type="button" class="close" data-dismiss="modal" aria-label="{tmpl_var name='datalog_changes_close_txt'}">&times;</button>
 		        <h4 class="modal-title" id="datalogModalLabel">{tmpl_var name="datalog_changes_txt"}</h4>
 		      </div>
 		      <div class="modal-body">
@@ -166,7 +166,7 @@
   <script type="text/javascript" src="js/jquery.ispconfigsearch.js"></script>
   <script type="text/javascript" src="js/jquery.tipsy.js"></script>
   <script src="js/chartjs/chart.umd.js"></script>
-  <script src='themes/<tmpl_var name='current_theme'>/assets/javascripts/nz-theme.js?ver=13'></script>
+  <script src='themes/<tmpl_var name='current_theme'>/assets/javascripts/nz-theme.js?ver=14'></script>
   <tmpl_loop name="js_d_includes">
 	<script type="text/javascript" src="js/js.d/<tmpl_var name='file'>"></script>
   </tmpl_loop>

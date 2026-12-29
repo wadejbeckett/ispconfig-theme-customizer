@@ -31,6 +31,27 @@ JQPLOT_CSS = "<style>.jqplot-target{position:relative;color:#666;font-family:'Tr
 # Stock monitor chart markup (show_sys_state.htm): the Chart.js strip the theme's canvas rules exist for.
 CHARTJS_STRIP = "<div><h3>Server load</h3><div style='padding-bottom:10px;'><canvas height='30' id='ui-chartjs' style='background-color: white;'></canvas></div></div>"
 
+# Side menu markup as core prints it: a linked group title, entries, the Monitor module's server choice, a news link.
+SIDE_MENU = '''<header><a href="#" class="subnav-header" data-load-content="client/client_list.php">Clients</a></header>
+<ul id="sub-navigation"><li><a href="#" data-load-content="client/client_edit.php"><div>Add client</div></a></li><li><a href="#" data-load-content="client/client_list.php"><div>Edit client</div></a></li></ul>
+<header>Websites</header><ul id="sub-navigation"><li><a href="#" data-load-content="sites/web_childdomain_list.php?type=subdomain"><div>Subdomain</div></a></li><li><a href="#" data-load-content="sites/web_childdomain_list.php?type=aliasdomain"><div>Aliasdomain</div></a></li></ul>
+<header>Server state</header><ul id="sub-navigation"><li><a href="#" data-load-content="monitor/show_sys_state.php?state=system"><div>All servers</div></a></li><li><a href="#" data-load-content="monitor/show_sys_state.php?state=server"><div>One server</div></a></li></ul>
+<header>Server to monitor</header><ul id="sub-navigation"><li><div><select id='server_id' onchange="ISPConfig.loadContent('monitor/show_sys_state.php?server=' + document.getElementById('server_id').value);" class='form-control'><option value='1' selected>one</option><option value='2'>two</option></select></div></li></ul>
+<header>News</header><ul id="sub-navigation"><li><a href="https://news.example.test/1" target="_blank"><div>Release &lt;b&gt;3.3.3&lt;/b&gt;</div></a></li></ul>'''
+# What core opens, one after the other, and the menu entry to be marked then.
+MARKS = (
+    (["client/client_list.php"], "Edit client"),
+    (["client/client_edit.php?id=7"], "Edit client"),  # a record from that list
+    (["client/client_edit.php", {"next_tab": "limits", "id": "7"}], "Edit client"),  # another tab of it
+    (["client/client_edit.php", {"next_tab": "limits"}], "Add client"),
+    (["sites/web_childdomain_list.php"], "Subdomain"),  # a start page: the first entry for the file
+    (["sites/web_childdomain_list.php?type=aliasdomain"], "Aliasdomain"),
+    (["sites/web_childdomain_list.php"], "Aliasdomain"),  # Cancel in a form
+    (["monitor/show_sys_state.php?state=server&server=2|two"], "One server"),  # the server choice
+    (["help/version.php"], "One server"),  # in no menu
+    (["client/client_edit.php?id=7"], "Edit client"),  # a search result
+)
+
 
 def git(path, *args):
     return subprocess.check_output(["git", "-C", str(path), *args])
@@ -131,6 +152,13 @@ class Fixture:
             footers.append(self.render(match[0], {"btn_save_txt": "Save", "btn_cancel_txt": "Cancel", "btn_install_txt": "Install", "pkg_id": "1"}))
         return "".join(footers)
 
+    def pending_box(self):
+        # What 22 of core's lists print above themselves while a change waits; this design has a badge for it.
+        match = re.search(r"<tmpl_if name='datalog_changes_count' op='>' value='0'>.*?</tmpl_if>", self.source("mail/templates/mail_user_list.htm").decode(), re.S)
+        if not match:
+            raise ValueError("Native pending-changes box not found")
+        return self.render(match[0], {"datalog_changes_count": "1", "datalog_changes": [{"text": "Update mailbox", "count": "1"}], "datalog_changes_txt": "Waiting changes", "datalog_changes_end_txt": "Please wait"})
+
     def content(self, name):
         if name == "dashboard":
             dashlets = [{"content": plain_table("ui-dashlet", 15)}, {"content": plain_table("ui-dashlet-nocap", 15, " data-nz-nocap")}]
@@ -169,7 +197,9 @@ class Fixture:
         # Native post-AJAX initialisation includes Select2. Keep it in the render rather than comparing a bare native select with an enhanced live form.
         init = "<script>ISPConfig.options.useComboBox = true; ISPConfig.onAfterContentLoad('fixture', ''); ISPConfig.loadPushyMenu();</script>"
         shell = shell.replace("</body>", "\n".join(f'<script src="/{path}"></script>' for path in scripts) + page_scripts + init + "</body>")
-        return self.renderer.fix_paths(shell.replace("<html lang='en'>", f"<html lang='en' data-nz-theme='{mode}'>"))
+        # The dark dashboard belongs to a user whose panel is in German.
+        lang = "de" if name == "dashboard" and mode == "dark" else "en"
+        return self.renderer.fix_paths(shell.replace("<html lang='en'>", f"<html lang='{lang}' data-nz-theme='{mode}'>"))
 
 
 METRICS = """() => {
@@ -244,7 +274,7 @@ def main():
                     (output / f"{label}.html").write_text(page_html)
                     requests, errors, missing, dialogs = [], [], [], []
                     state = {"module": "client" if name == "limits" else name, "settings_visits": 0}
-                    context = browser.new_context(viewport={"width": width, "height": 1080}, reduced_motion="reduce", service_workers="block")
+                    context = browser.new_context(viewport={"width": width, "height": 1080}, reduced_motion="reduce", service_workers="block", locale="en-GB")
                     context.add_init_script(f"localStorage.setItem('nz-theme', '{mode}');")
 
                     def route_request(route):
@@ -303,14 +333,21 @@ def main():
                         check(button["right"] <= outer["right"] and button["left"] >= outer["left"] and button["top"] >= outer["top"] and button["bottom"] <= outer["bottom"], label + ": close target inside notice")
                         check(button["width"] >= 24 and button["height"] >= 24, label + ": close target at least 24px")
                         check(notice["gutter"] >= button["width"] + 8, label + ": message has a close-button gutter")
+                        date = page.evaluate("lang => [document.getElementById('nz-dash-date').textContent, new Date().toLocaleDateString(lang, {weekday: 'long', day: 'numeric', month: 'long'})]", "de" if mode == "dark" else "en-GB")
+                        check(date[0] == date[1], label + ": date in the panel's language, in the browser's own form of it")
+                        links = page.evaluate("() => ['info', 'success', 'warning', 'danger'].map(kind => { const box = document.createElement('div'); box.className = 'alert alert-' + kind; box.innerHTML = '<a href=\"#\">link</a>'; document.getElementById('pageContent').append(box); const seen = [getComputedStyle(box.firstChild).color, getComputedStyle(box).backgroundColor]; box.remove(); return seen; })")
+                        check(all(contrast(*pair) >= 4.5 for pair in links), label + ": links in message boxes reach 4.5:1")
                     if name == "dns":
                         check(metrics["dns"]["inset"] >= 16 and metrics["dns"]["buttonCount"] == 21, label + ": all DNS types inset from panel")
+                        box = page.evaluate("markup => { const el = document.createElement('div'); el.innerHTML = markup; document.getElementById('pageContent').prepend(el); const seen = [el.querySelectorAll('.statusMsg').length, el.offsetHeight]; el.remove(); return seen; }", fixture.pending_box())
+                        check(box == [1, 0], label + ": waiting change leaves no empty bar")
                     if name == "limits":
                         limits = metrics["limits"]
                         check(limits["form"]["leftInset"] >= 16, label + ": client form inset")
                         check(limits["helper"]["position"] == "static" and limits["helper"]["borderTop"] == 0, label + ": helper is not a footer")
                         check(limits["footer"]["position"] == "sticky", label + ": actual submit footer remains sticky")
                         check(limits["body"]["leftInset"] == 16, label + ": accordion inset is not doubled")
+                        check(page.evaluate("[...document.querySelectorAll('.panel-group .panel-title')].every(t => t.getBoundingClientRect().top - t.closest('.panel').getBoundingClientRect().top < 4)"), label + ": group titles sit at the top of their card")
                     tables = metrics["tables"]
                     if name == "dashboard":
                         check(tables["dashlet"] == {"shown": 10, "toggle": True}, label + ": long dashlet folds to 10 rows behind Show all")
@@ -385,6 +422,46 @@ def main():
                     if width == 390:
                         page.locator(".menu-btn").click()
                         check(page.locator("body").evaluate("el => el.classList.contains('pushy-active')"), label + ": mobile drawer still opens")
+                    if name == "limits":
+                        page.evaluate("markup => { document.getElementById('sidebar').innerHTML = markup; ISPConfig.loadPushyMenu(); }", SIDE_MENU)
+                        start = len(requests)
+                        if width == 390:
+                            drawer = page.locator("nav.pushy .subnavi")
+                            news = drawer.locator("a[href^='https://news']")
+                            check(news.get_attribute("target") == "_blank" and news.inner_text() == "Release <b>3.3.3</b>", label + ": drawer keeps link targets and shows titles as text")
+                            check(page.locator("#server_id").count() == 1 and drawer.locator("select").get_attribute("aria-label") == "Server to monitor", label + ": drawer has the server choice under its own title")
+                            drawer.locator("[data-load-content='client/client_list.php']").last.focus()
+                            page.keyboard.press("Enter")
+                            page.wait_for_load_state("networkidle")
+                            check([r["method"] for r in requests[start:]] == ["GET"], label + ": Enter on a drawer entry opens it and does not save the open form")
+                            page.locator(".menu-btn").click()
+                            with page.expect_response(lambda response: urlsplit(response.url).path == "/monitor/show_sys_state.php"):
+                                drawer.locator("select").select_option("2")
+                            check([r["query"] for r in requests[start:] if r["path"] == "/monitor/show_sys_state.php"] == ["server=2"], label + ": drawer server choice opens that server once")
+                            check(not page.locator("body").evaluate("el => el.classList.contains('pushy-active')"), label + ": choosing a server closes the drawer")
+                        else:
+                            page.evaluate("jQuery('#datalogModal').removeClass('fade')")
+                            for control, done in (
+                                (".nz-theme-toggle", "document.documentElement.getAttribute('data-nz-theme') !== '" + mode + "'"),
+                                ("#sidebar .nz-caret >> nth=0", "document.querySelector('#sidebar .nz-caret').getAttribute('aria-expanded') === 'false'"),
+                                ("#datalogModal .modal-header .close", "!document.querySelector('#datalogModal').offsetParent"),
+                            ):
+                                if "Modal" in control:
+                                    page.evaluate("jQuery('#datalogModal').modal('show')")
+                                page.locator(control).focus()
+                                page.keyboard.press("Enter")
+                                page.wait_for_function(done)
+                                page.wait_for_load_state("networkidle")
+                                check(all(r["method"] == "GET" for r in requests[start:]), label + ": Enter on " + control + " does not save the open form")
+                            page.locator("#sidebar .nz-caret").first.click()
+                        marked = lambda: page.locator("#sidebar a.nz-active, .pushy .subnavi a.nz-active").evaluate_all("links => links.map(a => [a.textContent.trim(), a.getAttribute('aria-current')])")
+                        wrong = []
+                        for call, entry in MARKS:
+                            page.evaluate("call => { ISPConfig.loadContent(...call) }", call)
+                            if marked() != [[entry, "page"]] * 2:
+                                wrong.append([call, marked()])
+                        page.wait_for_load_state("networkidle")
+                        check(not wrong, label + ": current page marked in both menus" + (f" {wrong}" if wrong else ""))
                     page.locator("#pageContent").evaluate("(el, markup) => el.insertAdjacentHTML('beforeend', '<div id=ui-legacy-footers>' + markup + '</div>')", fixture.legacy_footers())
                     check(page.locator("#ui-legacy-footers .clear").evaluate_all("rows => rows.length === 2 && rows.every(row => getComputedStyle(row).position === 'sticky')"), label + ": native inline-submit footers retain styling")
                     check(not errors and not missing, label + ": no script errors or missing assets")

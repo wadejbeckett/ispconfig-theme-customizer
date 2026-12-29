@@ -23,7 +23,7 @@ body:
     id: theme-version
     attributes:
       label: Extension version or commit
-      placeholder: "v4.0.1"
+      placeholder: "v4.0.2"
     validations:
       required: true
   - type: dropdown

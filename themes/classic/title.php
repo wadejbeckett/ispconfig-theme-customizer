@@ -8,9 +8,9 @@
  * Why this exists: core composes the tab title as "company_name :: app_title"
  * — except the OTP page, which never receives company_name at all, so a
  * branded panel leaked a bare "ISPConfig" tab there. The template engine has
- * no string ops and phpinclude is disabled in core, so the design resolves the
- * title itself: this endpoint reads the panel name straight from sys_ini and
- * emits one line of JS. Linked from BOTH shell templates, it makes every page
+ * no string ops, so the design resolves the title itself: this endpoint reads
+ * the panel name straight from sys_ini and emits one line of JS. Linked from
+ * BOTH shell templates, it makes every page
  * (frame, login, OTP, password reset, forced change) show the panel name when
  * one is set, and the stock product title when not.
  *

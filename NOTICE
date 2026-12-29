@@ -10,6 +10,10 @@ through v3.6.0, including the design setting contributed by Prof. Dr. Yves
 Kreis in commit 986193a32a85392070727dfc572e3e47ef4e3b64. It does not
 extend to later contributions licensed solely under GPL-3.0-or-later.
 
+v4.0.2 takes over repairs that ISPConfig (Copyright (c) 2007-2020, Till Brehm,
+ISPConfig UG) made to its copy of this design in ISPConfig 3.4. That copy,
+interface/web/themes/default/assets/clarity, is under the same MIT License.
+
 VMware Clarity artwork retains the notice in
 themes/clarity/assets/stylesheets/clarity/icons.css.
 Inter retains its SIL Open Font License in

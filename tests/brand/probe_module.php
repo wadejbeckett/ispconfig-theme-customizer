@@ -565,6 +565,10 @@ if (function_exists('customizer_preview_payload')) {
     t_ok('...each logo row in the two halves the page has slots for',
         isset($p['previews']['used_logo_more'], $p['previews']['used_logo_on_dark_more']));
     t_ok('the logo row carries the stored artwork', strpos($p['previews']['used_logo'], $png) !== false);
+    $bare = 'data:image/;base64,iVBORw0KGgo=';
+    $q = customizer_preview_payload(array(), $bare, array(), array('clarity'),
+        array('nav' => 'Navigation', 'login' => 'Login screen'), $texts);
+    t_ok('a logo stored without an image type is shown', strpos($q['previews']['used_logo'], $bare) !== false);
     t_ok('the favicon row says nothing is set', strpos($p['previews']['used_favicon'], 'NOFAV') !== false);
 
     /* ---- the split that keeps the mark column inside its 108px ------------

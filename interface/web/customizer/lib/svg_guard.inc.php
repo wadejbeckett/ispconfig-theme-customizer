@@ -191,10 +191,12 @@ function customizer_svg_ok($raw) {
 
     //* An xml-stylesheet processing instruction makes the renderer pull a
     //* remote stylesheet, and it can sit outside the root element where an
-    //* element walk would never reach it. No processing instruction is allowed.
+    //* element walk would never reach it. The one instruction let through is
+    //* xpacket: Adobe programs wrap a file's metadata in it, and no renderer
+    //* acts on it.
     //* (Not written out literally here: a "?" ">" pair inside a // comment
     //* closes PHP mode and would spill the rest of the file as HTML.)
-    $pis = $xpath->query('//processing-instruction()');
+    $pis = $xpath->query('//processing-instruction()[name()!="xpacket"]');
     if($pis === false || $pis->length > 0) return false;
 
     //* '*' is a namespace-agnostic name test, so this reaches prefixed elements
