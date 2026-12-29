@@ -179,11 +179,12 @@ ACTION REQUIRED — read before continuing.
 ISPConfig configuration, so set the value to 'default' yourself in:
 $CONFIGURED_IN
 
-Until you do, the login screen renders COMPLETELY UNSTYLED — ISPConfig falls
-back to the stock login template, but that template loads its stylesheets and
-scripts from the theme directory this script is about to remove, so every one
-of them 404s. No error is displayed. Login itself still works, so the panel is
-usable but looks broken to anyone who sees it.
+Until you do, the login screen of ISPConfig 3.3 renders COMPLETELY UNSTYLED —
+it falls back to the stock login template, but that template loads its
+stylesheets and scripts from the theme directory this script is about to
+remove, so every one of them 404s. No error is displayed. Login itself still
+works, so the panel is usable but looks broken to anyone who sees it.
+(ISPConfig 3.4 shows its own design instead.)
 
 EOWARN
   fi
@@ -296,6 +297,6 @@ if [ -n "$CONFIGURED_IN" ]; then
 STILL OUTSTANDING: \$conf['theme'] names a design that is now gone. Set it to
 'default' NOW in:
 $CONFIGURED_IN
-The login screen is unstyled until you do.
+On ISPConfig 3.3 the login screen is unstyled until you do.
 EOWARN
 fi
