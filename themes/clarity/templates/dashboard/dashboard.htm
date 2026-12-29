@@ -1,7 +1,8 @@
 <!-- Clarity override of web/dashboard/templates/dashboard.htm (v2.2 luminous).
      Contract pinned in BUILT-AGAINST.txt: welcome_user; loops error/warning/info
      (error_msg/warning_msg/info_msg); loops leftcol/rightcol (content); the three
-     message_ack.php alert-close handlers are core behavior and kept verbatim. -->
+     message_ack.php alert-close handlers are core behavior. ISPConfig 3.3.3 and
+     later check a token there; older versions set none and need none. -->
 <div class='page-header nz-dash-head'>
   <div class='nz-dash-head-row'>
     <h1>{tmpl_var name='welcome_user'}</h1>
@@ -44,13 +45,13 @@
 
 <script type = "text/javascript">
 	$('#infomsg').on('closed.bs.alert', function () {
-		$.get("dashboard/message_ack.php?message_state=info");
+		$.get("dashboard/message_ack.php?message_state=info<tmpl_if name='_csrf_id_info'>&_csrf_id={tmpl_var name='_csrf_id_info'}&_csrf_key={tmpl_var name='_csrf_key_info'}</tmpl_if>");
 	});
 	$('#warningmsg').on('closed.bs.alert', function () {
-		$.get("dashboard/message_ack.php?message_state=warning");
+		$.get("dashboard/message_ack.php?message_state=warning<tmpl_if name='_csrf_id_warning'>&_csrf_id={tmpl_var name='_csrf_id_warning'}&_csrf_key={tmpl_var name='_csrf_key_warning'}</tmpl_if>");
 	});
 	$('#errormsg').on('closed.bs.alert', function () {
-		$.get("dashboard/message_ack.php?message_state=error");
+		$.get("dashboard/message_ack.php?message_state=error<tmpl_if name='_csrf_id_error'>&_csrf_id={tmpl_var name='_csrf_id_error'}&_csrf_key={tmpl_var name='_csrf_key_error'}</tmpl_if>");
 	});
 	(function () {
 		var d = document.getElementById('nz-dash-date');

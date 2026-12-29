@@ -78,7 +78,7 @@ The script parses `.lng` files as text and never `include()`s them. They are PHP
 
 Rule 1 applies everywhere. Rules 2, 3 and 7 are about clarity's stylesheets; classic ships none, and its equivalent rule is that `brand.php` may only override stock's own selectors, never require a change to stock markup.
 
-1. **Never modify an ISPConfig core file.** Everything ships inside `themes/<design>/` and `interface/web/customizer/`; the one sanctioned exception is the documented `$conf['theme']` line users set themselves.
+1. **Never modify an ISPConfig core file.** Everything ships inside `themes/<design>/` and `interface/web/customizer/`; the one sanctioned exception is the documented `$conf['theme']` line users set themselves in `config.inc.local.php`.
 2. **Stylesheets read only semantic tokens.** No hard-coded colours outside `tokens.css`. A new colour means a new token. The Branding page's own inline `<style>` follows the same rule through `var(--pz-…, var(--nz-…, …))` chains, and carries two exceptions that `tests/brand/probe_page.php` enforces by name: the single literal `#F2F5F7` in `.nz-prev-lightbody` (the light-mode sidebar sample must depict light mode under any design), and the single `.nz-drop:focus-within` rule (the drop zone's `<input type="file">` is visually clipped, so the zone that wraps it carries the focus indicator).
 3. **Every new token needs a light-mode value** in the remap block, except `--nz-rail-accent`, which is deliberately never remapped.
 4. **Vendor assets are referenced explicitly from `themes/default/…`.** ISPConfig templates fall back to the default theme; static assets do not.
@@ -91,6 +91,8 @@ Rule 1 applies everywhere. Rules 2, 3 and 7 are about clarity's stylesheets; cla
 Install on a **test panel**, not production. The usage lines are in [README.md](README.md) and in each script's `--help`. Pass `--theme` or `--module` to install one half while working on it, and `--design=classic` or `--design=all` when the change touches the stock-look design.
 
 Run `python3 tests/bootstrap/run.py` after changing module initialization. It needs Python 3 and PHP CLI (or `PHP_BINARY` pointing to it), with no database or installed panel. It sends HTTP requests to the real endpoints in temporary copy and symlink installations, using a synthetic core that stops at authorization, and checks fallback and failure paths. These tests prove bootstrap behavior; authenticated rendering, saving and uploads still need a test panel. CI runs this check too.
+
+Run `tests/install/run.sh` after changing `install.sh` or `uninstall.sh`. It runs both against a throwaway panel tree, as ISPConfig 3.3 and as 3.4, with no database. CI runs it as well.
 
 The default symlink install means edits to the clone appear on the panel immediately; hard-refresh with `Ctrl+Shift+R`. If a browser clings to stale assets, bump the `?ver=` query string on the links in `themes/clarity/templates/main.tpl.htm`. Classic's `brand.php`, `title.php` and `favicon.php` are live through the symlink the same way; its `templates/` are not, so changes to the generator take effect only on the next `install.sh` run.
 

@@ -62,19 +62,20 @@
 # shell inherits every other template from whatever version is installed — but a
 # COMMITTED copy of that shell would freeze one version's markup and diverge
 # from the panel silently. Generating it makes classic stock-by-construction,
-# and since re-running this script after an upgrade is already mandatory for the
-# version stamp, it heals itself in the same pass. See themes/classic/README.md.
+# and re-running this script after an upgrade rebuilds it from the new markup.
+# See themes/classic/README.md.
 #
-# Why the theme is version-stamped: ISPConfig gates themes on an EXACT version
-# match, under two different filenames depending on the screen (a core quirk):
-#   - interface/web/login/index.php resets a user's theme to 'default' at login
-#     unless themes/<t>/ispconfig_version EXISTS and equals ISPC_APP_VERSION.
-#   - tools/form/user_settings.tform.php lists a theme in the Design picker only
-#     when it has no version file OR the file equals ISPC_APP_VERSION.
-#   - the admin "Default user settings" form reads ISPC_VERSION instead.
-# The only state satisfying all of them is: both files present AND equal to
-# ISPC_APP_VERSION. That value changes on EVERY upgrade, including patch
-# releases, so re-run this script after any ISPConfig update.
+# Why the theme is version-stamped: ISPConfig loads a third-party theme only
+# when a version file inside it matches its own version. ISPConfig 3.3.1p1 and
+# older want an EXACT match, under two different filenames depending on the
+# screen (ispconfig_version, and ISPC_VERSION on the admin "Default user
+# settings" form); newer 3.3 releases compare only the first two numbers. Both
+# files present AND equal to ISPC_APP_VERSION satisfies all of them.
+#
+# ISPConfig 3.4 and later: not needed there, and this script stops. 3.4 ships
+# this design as its own default, with its own branding settings, and has a
+# themes/classic of its own that installing ours would delete. See "Moving to
+# ISPConfig 3.4" in UPGRADING.md.
 #
 set -euo pipefail
 
@@ -218,7 +219,9 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 WEB_DIR="$ISPC_ROOT/interface/web"
 THEMES_DIR="$WEB_DIR/themes"
 CONF="$ISPC_ROOT/interface/lib/config.inc.php"
+LOCAL_CONF="$ISPC_ROOT/interface/lib/config.inc.local.php"
 SERVER_CONF="$ISPC_ROOT/server/lib/config.inc.php"
+SERVER_LOCAL_CONF="$ISPC_ROOT/server/lib/config.inc.local.php"
 
 say "ispconfig-theme-customizer installer"
 say "  source     : $ROOT"
@@ -236,28 +239,12 @@ fi
 
 # --- helpers ----------------------------------------------------------------
 
-# The value of the live $conf['theme'] line in an ISPConfig config file, or
-# nothing when the file or the line is missing. Reads only. `|| true` because
-# set -e would otherwise end the install over a file it only wanted to look at.
+# $conf['theme'] as the named config files leave it, or nothing. Name them in the
+# order ISPConfig loads them, config.inc.local.php last: the last line wins.
+# Reads only. `|| true` because set -e would otherwise end the install over a
+# file it only wanted to look at.
 conf_theme() {
-  sed -n "s/^\$conf\['theme'\] = '\([^']*\)';.*/\1/p" "$1" 2>/dev/null | head -n 1 || true
-}
-
-# The one-liner that points both config files at a design. It rewrites only the
-# live $conf['theme'] line, whatever it holds now, and keeps a .bak of each
-# file. Printed for the operator to run, never run here. The same command is
-# in README.md and on the Branding page (customizer_login_notice_html());
-# tests/brand/probe_module.php holds the three to one spelling.
-theme_command() {
-  local cmd
-  cmd="$(cat <<'EOCMD'
-       sed -i.bak "s/^\$conf\['theme'\] = '[^']*';/\$conf['theme'] = '@DESIGN@';/" \
-         @ROOT@/interface/lib/config.inc.php \
-         @ROOT@/server/lib/config.inc.php
-EOCMD
-)"
-  cmd="${cmd//@DESIGN@/$1}"
-  printf '%s\n' "${cmd//@ROOT@/$ISPC_ROOT}"
+  sed -n "s|^[^#/*]*\$conf\[['\"]theme['\"]\] *= *['\"]\([^'\"]*\)['\"].*|\1|p" "$@" 2>/dev/null | tail -n 1 || true
 }
 
 # A symlinked directory is SERVED through the link, so editor/agent/vcs state
@@ -582,6 +569,26 @@ for old in /root/clarity-theme /root/ispconfig-customizer /opt/clarity-theme-isp
   fi
 done
 
+# --- detect ISPC_APP_VERSION once, stamp every design with it ----------------
+# `|| true`: an unmatched grep must fall through to the WARNING branch below, not
+# abort via set -e/pipefail.
+VERSION=""
+if [ -f "$CONF" ]; then
+  VERSION="$(grep -oE "define\(['\"]ISPC_APP_VERSION['\"],[[:space:]]*['\"][^'\"]+['\"]" "$CONF" \
+             | grep -oE "['\"][^'\"]+['\"][[:space:]]*\)?$" | tail -1 | tr -d "'\"" || true)"
+fi
+case "$VERSION" in
+  ''|3.[0-3]|3.[0-3][!0-9]*) ;;
+  *)
+    echo "ERROR: this panel runs ISPConfig $VERSION. This extension is for ISPConfig 3.3." >&2
+    echo "       From 3.4 the design is part of ISPConfig: it is the default design, and" >&2
+    echo "       its colours, logos and favicon are under System > Main Config > Branding." >&2
+    echo "       Nothing was changed. If this extension is still on the panel, see" >&2
+    echo "       \"Moving to ISPConfig 3.4\" in UPGRADING.md." >&2
+    exit 1
+    ;;
+esac
+
 # From here on the panel gets modified, so the EXIT trap's warning becomes
 # meaningful. Everything above this line is read-only checks.
 INSTALL_STARTED=1
@@ -592,15 +599,6 @@ if [ -n "$WANT_THEME" ]; then
   # Both designs lean on the stock theme: Clarity inherits its vendor assets,
   # classic inherits everything AND is generated from its templates.
   [ -d "$THEMES_DIR/default" ] || { echo "ERROR: $THEMES_DIR/default missing — the designs inherit vendor assets from it." >&2; exit 1; }
-
-  # --- detect ISPC_APP_VERSION once, stamp every design with it ------------
-  # `|| true`: an unmatched grep must fall through to the WARNING branch, not
-  # abort via set -e/pipefail after a theme is already in place.
-  VERSION=""
-  if [ -f "$CONF" ]; then
-    VERSION="$(grep -oE "define\(['\"]ISPC_APP_VERSION['\"],[[:space:]]*['\"][^'\"]+['\"]" "$CONF" \
-               | grep -oE "['\"][^'\"]+['\"][[:space:]]*\)?$" | tail -1 | tr -d "'\"" || true)"
-  fi
 
   for THEME_NAME in $DESIGNS; do
     SRC="$ROOT/themes/$THEME_NAME"
@@ -762,26 +760,28 @@ INSTALL_COMPLETED=1
     STEP=$((STEP + 1))
     # The login page has no user yet, so ISPConfig renders it, and picks the
     # default Design for new clients, from $conf['theme'] rather than from step
-    # 1. Say what both files hold now: an operator who stopped at step 1 sees
-    # the stock login and takes it for a bug (Issue #9), and one who set only
-    # the interface file loses it at the next ISPConfig update, which rewrites
-    # that file from the server one.
-    IF_THEME="$(conf_theme "$CONF")"
-    SV_THEME="$(conf_theme "$SERVER_CONF")"
-    if [ -n "$IF_THEME" ] && [ "$IF_THEME" = "$SV_THEME" ] \
+    # 1. Say what it holds: an operator who stopped at step 1 sees the stock
+    # login and takes it for a bug (Issue #9). An ISPConfig update rewrites both
+    # config.inc.php files from the server one, so a design named only in the
+    # interface's config.inc.php would be lost then; config.inc.local.php is left
+    # alone (Issue #11). README.md and the Branding page show the same two lines.
+    IF_THEME="$(conf_theme "$CONF" "$LOCAL_CONF")"
+    KEPT_THEME="$(conf_theme "$SERVER_CONF" "$SERVER_LOCAL_CONF" "$LOCAL_CONF")"
+    if [ -n "$IF_THEME" ] && [ "$IF_THEME" = "$KEPT_THEME" ] \
        && case " $ALL_DESIGNS " in *" $IF_THEME "*) true ;; *) false ;; esac; then
-      say "  $STEP. Login screen: already on '$IF_THEME' in both ISPConfig config files."
+      say "  $STEP. Login screen: already on '$IF_THEME'."
     else
       say "  $STEP. Login screen and the default Design for new users. ISPConfig takes"
-      say "     these from \$conf['theme'], not from step 1, and it currently reads:"
-      say "       interface/lib/config.inc.php   '${IF_THEME:-not found}'"
-      say "       server/lib/config.inc.php      '${SV_THEME:-not found}'"
-      say "     To set both to $PRIMARY_DESIGN, run this (it keeps a .bak copy of each file):"
+      say "     these from \$conf['theme'], not from step 1. It is '${IF_THEME:-not found}' now, and"
+      say "     '${KEPT_THEME:-not found}' after the next ISPConfig update. To use $PRIMARY_DESIGN, create"
+      say "       $LOCAL_CONF"
+      say "     with these two lines. If the file already exists, add only the second one:"
       say
-      say "$(theme_command "$PRIMARY_DESIGN")"
+      say "       <?php"
+      say "       \$conf['theme'] = '$PRIMARY_DESIGN';"
       say
-      say "     The interface file applies straight away; the server file is the one"
-      say "     ISPConfig updates carry forward. Then log out to see the login screen."
+      say "     It is ISPConfig's own file for local settings, and updates leave it alone."
+      say "     It applies straight away: log out to see the login screen."
     fi
   fi
   if [ -n "$WANT_MODULE" ]; then
@@ -796,15 +796,13 @@ INSTALL_COMPLETED=1
   fi
   say
   if [ -n "$WANT_THEME" ]; then
-    say "IMPORTANT — after ANY ISPConfig upgrade, including patch releases such as"
-    say "3.3.1p1 -> 3.3.1p2, re-run this script so the version gate is re-stamped."
-    say "Skip it and the design silently reverts to 'default' at every login."
+    say "After an ISPConfig 3.3 update, re-run this script. BEFORE an update to ISPConfig"
+    say "3.4, uninstall this extension: 3.4 has the design built in. See UPGRADING.md."
     for d in $DESIGNS; do
       case "$d" in
         classic)
-          say "For classic that same run also regenerates its two shell templates from the"
-          say "new stock ones, so it stays the stock look by construction — there is"
-          say "nothing to diff by hand."
+          say "For classic that run also regenerates its two shell templates from the new"
+          say "stock ones, so there is nothing to diff by hand."
           ;;
         *)
           say "For $d, then diff the seven overridden templates (three shell + four dashboard)"

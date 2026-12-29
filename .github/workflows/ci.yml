@@ -76,6 +76,9 @@ jobs:
       - name: Module bootstrap — copy and symlink HTTP requests
         run: python3 tests/bootstrap/run.py
 
+      - name: Installer and uninstaller — throwaway panel trees, 3.3 and 3.4
+        run: tests/install/run.sh
+
       - name: Cache-buster consistency
         # every ?ver= in a shell template must match — a mismatched bump ships
         # stale CSS/JS to browsers holding the old version (a real past bug)

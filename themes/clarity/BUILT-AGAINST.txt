@@ -4,6 +4,9 @@ CLARITY THEME FOR ISPCONFIG (clarity v2) — build provenance
 Built against ISPConfig 3.3.1p1 (derived from the ISPConfig develop tree,
 c84a1bd, whose stock shell templates were verified byte-identical to a
 production 3.3.1p1 install on 2026-07-08).
+Checked again on 2026-12-29 against the stock templates of 3.3.3p2: of the
+seven, only dashboard.htm has a new contract (the message token, below).
+Not for ISPConfig 3.4 or later, which includes this design.
 
 WHAT THIS THEME OVERRIDES (all upgrade-safe, no core modification):
   templates/main.tpl.htm        - complete app-frame rewrite (brand rail +
@@ -52,10 +55,11 @@ DELIBERATELY NOT LOADED (replaced by this theme's CSS):
   utilities, etc.) is ported into assets/stylesheets/clarity/base.css.
 
 THE ispconfig_version FILE IS REQUIRED — and is install-specific.
-ISPConfig gates themes by an EXACT match of ISPC_APP_VERSION under two
-filenames (ispconfig_version gates login + user pickers; ISPC_VERSION gates
-the admin default-settings picker). ../../install.sh stamps both; re-run it
-after every ISPConfig upgrade, and re-diff ALL SEVEN overridden templates against
+Up to 3.3.1p1 ISPConfig gates themes by an EXACT match of ISPC_APP_VERSION
+under two filenames (ispconfig_version gates login + user pickers; ISPC_VERSION
+gates the admin default-settings picker); from 3.3.2 it compares only the first
+two numbers. ../../install.sh stamps both; re-run it after every ISPConfig 3.3
+update, and re-diff ALL SEVEN overridden templates against
 the new stock ones: the three shell templates (main.tpl.htm, topnav.tpl.htm,
 main_login.tpl.htm) and the four dashboard templates pinned below
 (dashboard.htm, modules.htm, metrics.htm, donate.htm — dashboard.htm is the
@@ -65,7 +69,8 @@ dashboard PAGE template; the other three are dashlets).
 dashboard.htm   <- interface/web/dashboard/templates/dashboard.htm (3.3.1p1)
                    vars: welcome_user; loops error|warning|info (error_msg|warning_msg|info_msg);
                    loops leftcol|rightcol (content); keeps the three message_ack.php
-                   alert-close GET handlers verbatim.
+                   alert-close GET handlers, with the token 3.3.3 added to them
+                   (_csrf_id_<state>, _csrf_key_<state>; sent only when core sets it).
 modules.htm     <- interface/web/dashboard/dashlets/templates/modules.htm (3.3.1p1)
                    vars: available_modules_txt; loop modules (modules_icon, modules_title,
                    modules_name, go_to_txt). Click contract: <a data-capp='<name>'>.

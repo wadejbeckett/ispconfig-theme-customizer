@@ -17,7 +17,7 @@ $wb['logo_txt'] = 'Logo file';
 $wb['logo_hint_txt'] = 'The mark that sits ON a light background, so it should be dark or full-colour. This is the one ISPConfig itself uses: the stock header and the login page are both light. Choose a file, then click "Upload logo" — the logo uploads on its own, separately from the Save button at the bottom. SVG, PNG, JPEG, GIF or WebP, under 45 KB.';
 $wb['upload_txt'] = 'Upload logo';
 $wb['logo_url_txt'] = 'Light-background logo path / URL (override)';
-$wb['logo_url_hint_txt'] = 'Optional, and it wins over the uploaded file above. A root-relative path (recommended — e.g. /themes/custom/logo.svg for a file you placed on the server) or an https:// URL. When set, brand-aware designs use it everywhere, including their login screen; only the stock ISPConfig theme always uses the uploaded one, because the upload is the only value core knows about. SVG or a 2x PNG around 500&times;160 works best (it displays about 26px tall). A remote URL ties your login page to that host and reveals visitor IPs to it — prefer a local path.';
+$wb['logo_url_hint_txt'] = 'Optional, and it wins over the uploaded file above. A root-relative path (recommended — e.g. /themes/custom/logo.svg for a file you placed on the server) or an https:// URL. When set, brand-aware designs use it everywhere, including their login screen; only the stock ISPConfig theme always uses the uploaded one, because the upload is the only value core knows about. SVG or a 2x PNG around 500&times;160 works best (it displays about 26px tall). ISPConfig 3.3.3 blocks images from other hosts, so use a local path there.';
 $wb['logo_url_error_regex'] = 'The light-background logo path must be a root-relative path (/…) or an https:// URL, without spaces, quotes, brackets or parentheses.';
 
 $wb['logo_on_dark_head_txt'] = 'Logo for dark backgrounds';
@@ -69,7 +69,7 @@ $wb['favicon_txt'] = 'Favicon file';
 $wb['favicon_hint_txt'] = 'SVG (plain, script-free), PNG or ICO, under 15 KB. Choose a file, then click “Upload favicon” — it uploads on its own, separately from the Save button at the bottom. An SVG scales to every screen density; a .ico still covers browsers that will not take one, and a plain 32&times;32 PNG is fine by itself. Whatever you choose, look at the 16px preview above: fine detail and small lettering turn to mud at that size, and a tab is the smallest place your brand ever appears.';
 $wb['favicon_upload_txt'] = 'Upload favicon';
 $wb['favicon_url_txt'] = 'Favicon path / URL (override)';
-$wb['favicon_url_hint_txt'] = 'Optional, and it wins over the uploaded file above — the same precedence the logo paths have. A root-relative path (recommended — e.g. /themes/custom/favicon.svg for a file you placed on the server) or an https:// URL. The panel sends the browser there instead of serving stored bytes, so this also keeps the icon out of the interface settings entirely. A remote URL ties every page of your panel to that host and reveals visitor IPs to it — prefer a local path.';
+$wb['favicon_url_hint_txt'] = 'Optional, and it wins over the uploaded file above — the same precedence the logo paths have. A root-relative path (recommended — e.g. /themes/custom/favicon.svg for a file you placed on the server) or an https:// URL. The panel sends the browser there instead of serving stored bytes, so this also keeps the icon out of the interface settings entirely. ISPConfig 3.3.3 blocks images from other hosts, so use a local path there.';
 $wb['favicon_url_error_regex'] = 'The favicon path must be a root-relative path (/…) or an https:// URL, without spaces, quotes, brackets or parentheses.';
 
 $wb['company_name_txt'] = 'Panel name';
@@ -88,7 +88,7 @@ $wb['colour_hint_txt'] = 'Hex value like #0065AB. Leave blank to keep the theme 
 $wb['preview_head_txt'] = 'Preview';
 $wb['preview_hint_txt'] = 'Colours and the panel name update as you type. Which logo each surface uses is worked out by the server, so it matches what the panel will really render.';
 $wb['preview_login_txt'] = 'Login screen';
-$wb['login_design_notice_txt'] = 'The login screen does not match this preview: ISPConfig draws it with the panel-wide design, currently %s, not the one each user picks. To use this design there, run this as root on the panel server. It changes both ISPConfig config files and keeps a .bak copy of each.';
+$wb['login_design_notice_txt'] = 'The login screen does not match this preview: ISPConfig draws it with the panel-wide design, currently %s, not the one each user picks. To use this design there, create the file <code>/usr/local/ispconfig/interface/lib/config.inc.local.php</code> on the panel server with these two lines. If the file already exists, add only the second one.';
 $wb['preview_tab_txt'] = 'Tab icon';
 $wb['preview_failed_txt'] = 'The preview could not be refreshed. What you see is the last version the server confirmed.';
 $wb['preview_panel_txt'] = 'Panel';

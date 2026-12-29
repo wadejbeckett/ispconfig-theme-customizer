@@ -5,7 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        One check before you file: switch back to the stock `default` theme and try again.
+        On ISPConfig 3.4 or later the design is part of ISPConfig: please report it to the
+        [ISPConfig bugtracker](https://git.ispconfig.org/ispconfig/ispconfig3/-/issues).
+
+        On 3.3, one check before you file: switch back to the stock `default` theme and try again.
         If the problem is still there, it is an ISPConfig panel issue — please take it to the
         [ISPConfig bugtracker](https://git.ispconfig.org/ispconfig/ispconfig3/-/issues)
         or the [HowtoForge forum](https://forum.howtoforge.com/) instead.
@@ -13,14 +16,14 @@ body:
     id: ispconfig-version
     attributes:
       label: ISPConfig version
-      placeholder: "3.3.1p1"
+      placeholder: "3.3.3p2"
     validations:
       required: true
   - type: input
     id: theme-version
     attributes:
       label: Extension version or commit
-      placeholder: "v3.5.0"
+      placeholder: "v4.0.1"
     validations:
       required: true
   - type: dropdown

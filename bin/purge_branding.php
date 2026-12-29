@@ -33,6 +33,9 @@
  * round-trip can never drift from what the panel itself writes. Direct UPDATE,
  * same as the module's own logo writes. Idempotent.
  *
+ * Does nothing on ISPConfig 3.4 and later: core keeps its own branding in these
+ * same fields there (System > Main Config > Branding).
+ *
  * Usage: php purge_branding.php [/usr/local/ispconfig/interface/lib/config.inc.php]
  */
 
@@ -45,6 +48,11 @@ require $conf_path;
 if(!isset($conf) || !is_array($conf) || empty($conf['db_host'])) {
     fwrite(STDERR, "ERROR: no database configuration found in $conf_path\n");
     exit(1);
+}
+if(version_compare(ISPC_APP_VERSION, '3.4', '>=')) {
+    echo "  nothing purged: ISPConfig " . ISPC_APP_VERSION . " uses these values itself.\n";
+    echo "  Change them under System > Main Config > Branding.\n";
+    exit(0);
 }
 
 $ini_parser_path = dirname($conf_path) . '/classes/ini_parser.inc.php';

@@ -38,4 +38,4 @@ The repository's root `.gitignore` keeps the generated templates and the install
 
 ## After an ISPConfig upgrade
 
-Re-run `install.sh`. It re-stamps the version gate — without it ISPConfig resets every user back to the default theme at their next login — and regenerates these templates from the new stock ones in the same pass. That applies to every upgrade, patch releases included, because the stamp is an exact match against the panel's `ISPC_APP_VERSION`. Unlike a design with committed templates, classic needs no manual diff against the new stock markup.
+Re-run `install.sh` after an ISPConfig 3.3 update. It re-stamps the version gate and regenerates these templates from the new stock ones in the same pass. ISPConfig 3.4 has a design of its own called `classic` in this same directory, so uninstall this extension before that update: see `UPGRADING.md`. Unlike a design with committed templates, classic needs no manual diff against the new stock markup.

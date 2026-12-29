@@ -10,13 +10,13 @@ Three places, and nothing else:
 - module directories, `interface/web/<module>/`;
 - writes to existing database rows and columns — the `sys_ini` row 1, `sys_user.modules`, `sys_message`, `sys_config`.
 
-The single documented exception is `$conf['theme']` in the two `config.inc.php` files. That is a manual edit in both directions, never made by `install.sh` or `uninstall.sh`.
+The single documented exception is `$conf['theme']`, set in `interface/lib/config.inc.local.php`. That is a manual edit in both directions, never made by `install.sh` or `uninstall.sh`.
 
 ## Verified override mechanisms
 
 **Frame templates** — `main.tpl.htm`, `main_login.tpl.htm`, `topnav.tpl.htm`, `error.tpl.htm`. Theme-flat override: a file of that name in `themes/<name>/templates/` wins over the stock one. `clarity` owns the first three as committed files. `classic` owns the first two as install-time generated copies of the panel's own stock markup — deliberately not committed, so they cannot drift from the ISPConfig version actually installed — and inherits `topnav.tpl.htm` from stock unchanged. `error.tpl.htm` is stock in both.
 
-**Module content templates** — dashlets, login pages, help pages, tools. These override at `themes/<name>/templates/<module>/<basename>.htm`, the module subdirectory rule; flat placement never wins for them. `clarity` uses it for four dashboard templates (`dashboard/dashboard.htm`, `dashboard/modules.htm`, `dashboard/metrics.htm`, `dashboard/donate.htm`). With the three frame templates that is **seven overridden templates in total**, each pinned in [`themes/clarity/BUILT-AGAINST.txt`](../themes/clarity/BUILT-AGAINST.txt). Re-diff them, and re-run `install.sh`, after any ISPConfig upgrade — patch releases included.
+**Module content templates** — dashlets, login pages, help pages, tools. These override at `themes/<name>/templates/<module>/<basename>.htm`, the module subdirectory rule; flat placement never wins for them. `clarity` uses it for four dashboard templates (`dashboard/dashboard.htm`, `dashboard/modules.htm`, `dashboard/metrics.htm`, `dashboard/donate.htm`). With the three frame templates that is **seven overridden templates in total**, each pinned in [`themes/clarity/BUILT-AGAINST.txt`](../themes/clarity/BUILT-AGAINST.txt). Re-diff them, and re-run `install.sh`, after an ISPConfig 3.3 update.
 
 **`sys_ini` config keys** — the Branding page's native channel. `[branding]` belongs to this extension; core's only `[branding]` reference is dead commented code. The `[misc]` and `[mail]` keys are stock and core-consumed. CI checks that every key the page writes is read on the render side, so a design that reads the same keys inherits the branding unchanged.
 

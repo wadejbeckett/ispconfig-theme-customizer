@@ -20,9 +20,12 @@
 # Interface Config, and the [branding] values sit inert in sys_ini for any
 # brand-aware theme. Use --reset-users and --purge-branding to go further.
 #
-# The one thing this script will NEVER do is edit config.inc.php. If you set
-# $conf['theme'] = '<design>' at install time, revert it yourself in BOTH files
-# (this script checks and tells you BEFORE it removes anything).
+# The one thing this script will NEVER do is edit ISPConfig's configuration. If
+# you set $conf['theme'] = '<design>' at install time, revert it yourself (this
+# script names every file that still says so BEFORE it removes anything).
+#
+# On ISPConfig 3.4 and later, themes/classic is ISPConfig's own design and the
+# stored branding belongs to ISPConfig's own Branding settings. Both stay.
 #
 # Usage:
 #   ./uninstall.sh [--theme|--module|--all] [--design=<name>] [--reset-users]
@@ -127,7 +130,6 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 THEMES_DIR="$ISPC_ROOT/interface/web/themes"
 MOD_DEST="$ISPC_ROOT/interface/web/customizer"
 CONF="$ISPC_ROOT/interface/lib/config.inc.php"
-SERVER_CONF="$ISPC_ROOT/server/lib/config.inc.php"
 PHP_BIN="$(command -v php || true)"
 
 say "ispconfig-theme-customizer uninstaller"
@@ -146,28 +148,36 @@ if [ ! -d "$ISPC_ROOT/interface/web" ]; then
   exit 1
 fi
 
+# ISPConfig 3.4 has a design of its own called classic, in the folder ours used.
+# It has a topnav template, which ours never had. That design and the users on it
+# are not ours to remove; only our own files beside it are.
+CORE_CLASSIC=0
+case " $DESIGNS " in *" classic "*)
+  if [ -n "$WANT_THEME" ] && [ -f "$THEMES_DIR/classic/templates/topnav.tpl.htm" ]; then
+    CORE_CLASSIC=1
+    if [ "$DESIGNS" = "classic" ]; then DESIGNS=""; else DESIGNS="clarity"; fi
+    say "NOTE: 'classic' on this panel is ISPConfig's own design, so it stays."
+    say
+  fi
+esac
+
 # --- 0. warn BEFORE destroying anything -------------------------------------
 # Checking first matters: once a design directory is gone, a panel still
 # configured for it serves a login page with every stylesheet and script
 # resolving into the removed directory. The operator needs to know that before,
 # not after.
-CONFIGURED_DESIGN=""
-if [ -n "$WANT_THEME" ]; then
-  for d in $DESIGNS; do
-    if grep -Eq "conf\[.theme.\] *= *.$d." "$CONF" 2>/dev/null \
-    || grep -Eq "conf\[.theme.\] *= *.$d." "$SERVER_CONF" 2>/dev/null; then
-      CONFIGURED_DESIGN="$d"
-    fi
-  done
-  if [ -n "$CONFIGURED_DESIGN" ]; then
+CONFIGURED_IN=""
+if [ -n "$WANT_THEME" ] && [ -n "$DESIGNS" ]; then
+  # -H so each hit reads "file:line": the operator sees where, and what it says.
+  CONFIGURED_IN="$(grep -EHs "^[^#/*]*conf\[.theme.\] *= *.(${DESIGNS// /|})." \
+    "$ISPC_ROOT"/{interface,server}/lib/config.inc{,.local}.php | sed 's/^/  /' || true)"
+  if [ -n "$CONFIGURED_IN" ]; then
     cat >&2 <<EOWARN
 ACTION REQUIRED — read before continuing.
 
-\$conf['theme'] is still set to '$CONFIGURED_DESIGN' in your ISPConfig config.
-This script never edits ISPConfig configuration, so you must revert it to
-'default' in BOTH files:
-  $CONF
-  $SERVER_CONF
+\$conf['theme'] still names a design this script removes. It never edits
+ISPConfig configuration, so set the value to 'default' yourself in:
+$CONFIGURED_IN
 
 Until you do, the login screen renders COMPLETELY UNSTYLED — ISPConfig falls
 back to the stock login template, but that template loads its stylesheets and
@@ -203,7 +213,7 @@ else
       echo "WARNING: purge failed — stored branding values are still in sys_ini." >&2
     }
   fi
-  if [ -n "$WANT_THEME" ] && [ "$RESET_USERS" = 1 ]; then
+  if [ -n "$WANT_THEME" ] && [ "$RESET_USERS" = 1 ] && [ -n "$DESIGNS" ]; then
     say "resetting users' theme choice:"
     # The design names are passed explicitly: this must reset exactly the designs
     # being removed, and nobody who uninstalls one design expects users of the
@@ -213,7 +223,7 @@ else
       echo "         see a 'theme not compatible' error at EVERY login. Fix the database" >&2
       echo "         and re-run: php bin/reset_app_theme.php $CONF $DESIGNS" >&2
     }
-  elif [ -n "$WANT_THEME" ]; then
+  elif [ -n "$WANT_THEME" ] && [ -n "$DESIGNS" ]; then
     say "  (skipped app_theme reset — pass --reset-users unless you are reinstalling)"
   fi
 fi
@@ -258,6 +268,12 @@ if [ -n "$WANT_THEME" ]; then
       *)       remove_dest "$THEMES_DIR/$d" "design directory ($d)" ispconfig_version ISPC_VERSION ;;
     esac
   done
+  if [ "$CORE_CLASSIC" -eq 1 ] && [ -f "$THEMES_DIR/classic/brand.php" ]; then
+    for f in brand.php title.php favicon.php README.md LICENSE NOTICE ispconfig_version ISPC_VERSION; do
+      rm -f "$THEMES_DIR/classic/$f"
+    done
+    say "removed this extension's own files from $THEMES_DIR/classic"
+  fi
 fi
 
 # --- 3. closing notes --------------------------------------------------------
@@ -270,15 +286,15 @@ if [ -n "$WANT_MODULE" ] && [ "$PURGE" = 0 ]; then
   say "either reinstall and use the Branding page, edit System > Interface Config"
   say "(panel name and login text), or run:"
   say "  php bin/purge_branding.php"
+  say "Keep them if this panel is moving to ISPConfig 3.4, which uses them itself."
 fi
 
-if [ -n "$CONFIGURED_DESIGN" ]; then
+if [ -n "$CONFIGURED_IN" ]; then
   cat >&2 <<EOWARN
 
-STILL OUTSTANDING: \$conf['theme'] = '$CONFIGURED_DESIGN' remains in your config
-and that design directory is now gone. Set it back to 'default' in both files NOW:
-  $CONF
-  $SERVER_CONF
+STILL OUTSTANDING: \$conf['theme'] names a design that is now gone. Set it to
+'default' NOW in:
+$CONFIGURED_IN
 The login screen is unstyled until you do.
 EOWARN
 fi

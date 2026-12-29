@@ -1,6 +1,8 @@
 # ISPConfig Theme Customizer
 
-An extension for the [ISPConfig](https://www.ispconfig.org/) control panel that makes the panel brandable. It replaces the panel's front end with one of two designs and adds an admin-only **Branding** page where you set the logo, panel name, accent colour and login details, instead of editing files by hand. The two designs are `clarity`, a dark and light interface built on VMware Clarity's design tokens, and `classic`, the stock ISPConfig look with the same branding applied; both read the same settings, so the Branding page drives either one. Everything it installs is additive — a theme directory under `interface/web/themes/` and a module directory under `interface/web/customizer/`. No ISPConfig core file is modified and no database schema is added. Install is `git clone` and `./install.sh`; re-run the installer after every ISPConfig release, including patch releases.
+> **ISPConfig 3.4 and later do not need this extension.** ISPConfig 3.4 includes the Clarity design as its default and has its own branding settings under *System → Main Config → Branding*, both based on this project. This extension is for ISPConfig 3.3. Before you update a panel to 3.4, read [Moving to ISPConfig 3.4](UPGRADING.md#moving-to-ispconfig-34).
+
+An extension for the [ISPConfig](https://www.ispconfig.org/) control panel that makes the panel brandable. It replaces the panel's front end with one of two designs and adds an admin-only **Branding** page where you set the logo, panel name, accent colour and login details, instead of editing files by hand. The two designs are `clarity`, a dark and light interface built on VMware Clarity's design tokens, and `classic`, the stock ISPConfig look with the same branding applied; both read the same settings, so the Branding page drives either one. Everything it installs is additive — a theme directory under `interface/web/themes/` and a module directory under `interface/web/customizer/`. No ISPConfig core file is modified and no database schema is added. Install is `git clone` and `./install.sh`; re-run the installer after every ISPConfig 3.3 update.
 
 ![Dashboard](mockup/shots/dark-dashboard-desktop.png)
 
@@ -33,7 +35,7 @@ It overrides **seven templates** and nothing else: three shell templates (`main.
 
 Stock layout and stock stylesheets, with the logo, panel name, accent colour, navigation band and login background applied on top. It has no CSS, fonts or images of its own; every asset is served from `themes/default/assets/`.
 
-Its two shell templates (`main.tpl.htm`, `main_login.tpl.htm`) are **generated at install time** from the target panel's own `themes/default/templates/`, which is why there is no `templates/` directory under `themes/classic/` in the repository. `install.sh` applies four mechanical changes — pin asset paths to `themes/default/assets/`, link `brand.php`, `title.php` and `favicon.php` before `</head>`, replace stock's icon links with the `favicon.php` one, and split the stock footer credit into two addressable spans — and aborts rather than deploy a template it cannot account for. The installer run already required after a panel upgrade regenerates the shell from the new stock markup, so there is nothing to diff by hand. Details in [`themes/classic/README.md`](themes/classic/README.md).
+Its two shell templates (`main.tpl.htm`, `main_login.tpl.htm`) are **generated at install time** from the target panel's own `themes/default/templates/`, which is why there is no `templates/` directory under `themes/classic/` in the repository. `install.sh` applies four mechanical changes — pin asset paths to `themes/default/assets/`, link `brand.php`, `title.php` and `favicon.php` before `</head>`, replace stock's icon links with the `favicon.php` one, and split the stock footer credit into two addressable spans — and aborts rather than deploy a template it cannot account for. Re-running the installer after a panel update regenerates the shell from the new stock markup, so there is nothing to diff by hand. Details in [`themes/classic/README.md`](themes/classic/README.md).
 
 ## The Branding page
 
@@ -73,7 +75,7 @@ The uploader exists because the stock panel's own logo upload is currently non-f
 
 **The two logos are named after the background they sit on.** Clarity's rail is dark and wants a light mark, classic's header is stock's `#f2f5f7` and wants a dark one, so a single logo cannot serve both. Each surface asks for the variant matching its own background and falls back to the other when that variant is unset, so a panel with only the historical `custom_logo` renders as it always did; within a variant, a reference beats an upload. Left on **Automatic**, the navigation bar picks by `rail_hex` (and `rail_hex_light` in light mode) and the login screen by `login_bg`. Because those two settings can falsify a design's assumption, `logo_variant_nav` and `logo_variant_login` pin either surface to a named mark. On classic neither colour reaches a logo, so Automatic stays on the light-background mark there.
 
-`logo_on_dark` and `favicon` are stored in `sys_ini.config` rather than in columns, so each is re-read whenever the panel loads a global setting and is journalled into `sys_datalog` by the next save. The column is `longtext`, so nothing truncates, and the upload caps bound it: 45 KB for the logo, 15 KB for the favicon. `logo_url_on_dark` and `favicon_url` store a path instead. The tab icon is served by `themes/<design>/favicon.php`; with nothing stored it falls back to the design's shipped icon, so an unbranded panel looks as it did.
+`logo_on_dark` and `favicon` are stored in `sys_ini.config` rather than in columns, so each is re-read whenever the panel loads a global setting and is journalled into `sys_datalog` by the next save. The column is `longtext`, so nothing truncates, and the upload caps bound it: 45 KB for the logo, 15 KB for the favicon. `logo_url_on_dark` and `favicon_url` store a path instead. Use a path on the panel itself for all three references: ISPConfig 3.3.3 blocks images from other hosts (`img-src 'self' data:` in the panel's own web server configuration), so an `https://` address elsewhere shows nothing. The tab icon is served by `themes/<design>/favicon.php`; with nothing stored it falls back to the design's shipped icon, so an unbranded panel looks as it did.
 
 Both footer toggles work on both designs and default to **on**, and neither touches a licence notice. The donation dashlet switch also defaults to on; it is admin-only in core, so it concerns your own dashboard rather than what customers see.
 
@@ -101,23 +103,24 @@ sudo ./install.sh
 
 On a multiserver setup, install only on the server that serves the web interface. Then pick the design per user in *Tools → User Settings → Design*.
 
-**The login screen does not follow that choice.** Nobody is logged in yet, so ISPConfig renders it, and picks the default design for new clients, from `$conf['theme']` in its own config. Set it to the design in **both** config files; the interface file applies straight away, and the server file is the one ISPConfig updates carry forward. As root, this rewrites only that line in each file and keeps a `.bak` copy:
+**The login screen does not follow that choice.** Nobody is logged in yet, so ISPConfig renders it, and picks the default design for new clients, from `$conf['theme']` in its own config. Set that in `/usr/local/ispconfig/interface/lib/config.inc.local.php`, ISPConfig's own file for local settings, which updates leave alone. If the file does not exist, create it with these two lines, readable by the user `ispconfig`; if it does, add only the second:
 
-```bash
-sed -i.bak "s/^\$conf\['theme'\] = '[^']*';/\$conf['theme'] = 'clarity';/" \
-  /usr/local/ispconfig/interface/lib/config.inc.php \
-  /usr/local/ispconfig/server/lib/config.inc.php
+```php
+<?php
+$conf['theme'] = 'clarity';
 ```
 
-`install.sh` never makes this change itself, but it reads both files at the end of a run and prints the command when they are not on a design, and the Branding page shows it above its preview until the login screen is on one.
+It applies straight away. `install.sh` never writes this file itself, but it reads the setting at the end of a run and shows the two lines when the login screen is not on a design, and the Branding page shows them above its preview until it is.
 
-## After any ISPConfig upgrade
+## After an ISPConfig update
 
-Re-run the installer after every panel upgrade, patch releases included (`3.3.1p1` → `3.3.1p2`), passing the same `--design` and `--copy` flags as before. Core compares the stamped `ispconfig_version` against `ISPC_APP_VERSION` as an exact string, and resets affected users to the default theme on any mismatch. After a **major** upgrade, also diff clarity's seven overridden templates against the new stock ones; classic needs no such diff. Full procedure in [UPGRADING.md](UPGRADING.md).
+Re-run the installer after every ISPConfig 3.3 update, with the same `--design` and `--copy` flags as before. It stamps the new version into each design, which ISPConfig checks before it loads one, and rebuilds classic from the new stock markup. ISPConfig 3.3.1p1 and older reset users to the default theme when the stamp is not an exact match; newer 3.3 releases compare only the `3.3`. Full procedure in [UPGRADING.md](UPGRADING.md).
+
+**ISPConfig 3.4 is different: uninstall this extension before that update.** See [Moving to ISPConfig 3.4](UPGRADING.md#moving-to-ispconfig-34).
 
 ## Compatibility
 
-**ISPConfig 3.3**, developed and verified against 3.3.1p1: clarity's template overrides are pinned to that version's stock markup, and classic's are generated from whatever stock markup the panel has. **ISPConfig 3.2 is not verified** — it has not been tested, so treat it as unknown. Also needed: root shell access to the panel server, the stock `default` theme still present, and PHP CLI for the module-assignment and cleanup helpers (without it the installer prints the manual equivalent).
+**ISPConfig 3.3**, developed against 3.3.1p1 and checked against 3.3.3p2: clarity's template overrides are pinned to that stock markup, and classic's are generated from whatever stock markup the panel has. **ISPConfig 3.4 and later** include the design, and `install.sh` stops there. **ISPConfig 3.2 is not verified** — it has not been tested, so treat it as unknown. Also needed: root shell access to the panel server, the stock `default` theme still present, and PHP CLI for the module-assignment and cleanup helpers (without it the installer prints the manual equivalent).
 
 **Third-party modules** render from the stock `default` templates like every other page. Clarity has been checked against the ISPConfig Billing Module 2.0.12: its jqPlot charts keep their own layout and only their text takes the theme's colours, and its tables keep every row. Clarity folds long tables behind a "Show all" button on the dashboard only; a dashlet table that must always show every row can carry `data-nz-nocap`.
 
@@ -132,7 +135,7 @@ Read this before deploying on a public panel. ISPConfig's theme gate requires th
                [--purge-branding] [--keep-assignment] [ISPCONFIG_ROOT]
 ```
 
-Same component flags as the installer, but `--design` defaults to **all designs** rather than to clarity, because removal has to clear whatever might be on the panel. The other defaults are conservative: `--reset-users` clears `sys_user.app_theme` rows still pointing at a removed design (without it, affected users get a "theme not compatible" banner at every login), and `--purge-branding` wipes the stored branding values, which are otherwise left intact and editable under *System → Interface Config*. Nothing here edits ISPConfig configuration, so `$conf['theme']` is yours to revert; `uninstall.sh` warns before removing anything if it is still set to a design.
+Same component flags as the installer, but `--design` defaults to **all designs** rather than to clarity, because removal has to clear whatever might be on the panel. The other defaults are conservative: `--reset-users` clears `sys_user.app_theme` rows still pointing at a removed design (without it, affected users get a "theme not compatible" banner at every login), and `--purge-branding` wipes the stored branding values, which are otherwise left intact and editable under *System → Interface Config*. Nothing here edits ISPConfig configuration, so `$conf['theme']` is yours to revert; before removing anything, `uninstall.sh` names every config file that still sets it to a design. On ISPConfig 3.4 it leaves ISPConfig's own `classic` design and the branding values alone.
 
 ## The brand-token contract
 

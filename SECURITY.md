@@ -15,7 +15,7 @@ If a report turns out to be an ISPConfig core issue rather than one here, it is 
 
 ## Supported versions
 
-The latest tagged release receives fixes. Developed and verified against **ISPConfig 3.3.1p1**; ISPConfig **3.2 is untested** and neither claimed nor supported.
+The latest tagged release receives fixes. Developed against **ISPConfig 3.3.1p1** and checked against **3.3.3p2**; ISPConfig **3.2 is untested** and neither claimed nor supported. ISPConfig **3.4 and later** include the design and do not need this extension: report a problem there to ISPConfig.
 
 ## Trust boundary: the Branding page is admin-only by construction
 

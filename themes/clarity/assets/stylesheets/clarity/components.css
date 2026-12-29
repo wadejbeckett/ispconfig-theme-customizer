@@ -422,8 +422,11 @@ body.nz .table > tbody > tr > td > a:not(.btn) {
 }
 /* a cell whose only element is its link becomes a whole-cell link and
    ellipsizes; cells composed of several links ("monthly / 1") or a
-   copy-to-clipboard value stay inline so they render on one line */
-body.nz .table > tbody > tr > td > a:not(.btn):only-child:not(.copy-to-clipboard-icon-helper) {
+   copy-to-clipboard value stay inline so they render on one line.
+   Bootstrap puts an open tooltip into the cell behind the link, so :only-child
+   alone made the link shrink and the tooltip flicker (ISPConfig #7141). :is()
+   lets a browser without :has() skip that part instead of the whole rule. */
+body.nz .table > tbody > tr > td > a:not(.btn):is(:only-child, :first-child:has(+ .tooltip:last-child)):not(.copy-to-clipboard-icon-helper) {
   display: block;
   margin: -8px -12px;
   padding: 8px 12px;

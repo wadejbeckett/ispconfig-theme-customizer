@@ -17,15 +17,13 @@
  *   design ...      defaults to EVERY design this project ships. uninstall.sh
  *                   always passes the ones it actually removed; a bare manual
  *                   run means "get users off this project's designs", which is
- *                   the only thing a bare run can sensibly mean.
+ *                   the only thing a bare run can sensibly mean. From ISPConfig
+ *                   3.4 on, 'classic' is ISPConfig's own design and not in it.
  */
-
-$defaults = array('clarity', 'classic');
 
 $args      = array_slice($argv, 1);
 $conf_path = (isset($args[0]) && $args[0] !== '') ? $args[0] : '/usr/local/ispconfig/interface/lib/config.inc.php';
 $themes    = array_slice($args, 1);
-if(!$themes) $themes = $defaults;
 
 //* A theme name reaches a query, so it is validated as a name and not merely
 //* escaped — and 'default' is refused outright: accepting it would let a typo
@@ -50,6 +48,11 @@ require $conf_path;
 if(!isset($conf) || !is_array($conf) || empty($conf['db_host'])) {
     fwrite(STDERR, "ERROR: no database configuration found in $conf_path\n");
     exit(1);
+}
+
+if(!$themes) {
+    $themes = array('clarity');
+    if(version_compare(ISPC_APP_VERSION, '3.4', '<')) $themes[] = 'classic';
 }
 
 if(function_exists('mysqli_report')) {
